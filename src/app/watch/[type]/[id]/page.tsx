@@ -1,0 +1,40 @@
+import React from 'react';
+import { notFound } from 'next/navigation';
+import { getMediaById, CURATED_CATALOG } from '@/lib/api';
+import WatchPageClient from './WatchPageClient';
+
+interface WatchPageProps {
+  params: Promise<{
+    type: string;
+    id: string;
+  }>;
+  searchParams: Promise<{
+    ep?: string;
+  }>;
+}
+
+export default async function WatchPage({ params, searchParams }: WatchPageProps) {
+  const resolvedParams = await params;
+  const resolvedSearchParams = await searchParams;
+
+  const id = resolvedParams.id;
+  const media = await getMediaById(id);
+
+  if (!media) {
+    notFound();
+  }
+
+  const epNumber = resolvedSearchParams.ep ? parseInt(resolvedSearchParams.ep, 10) : 1;
+  const related = CURATED_CATALOG.filter(
+    item => item.id !== media.id && (item.type === media.type || item.genres.some(g => media.genres.includes(g)))
+  );
+
+  return (
+    <WatchPageClient
+      media={media}
+      related={related}
+      initialEpisodeNumber={epNumber}
+    />
+  );
+}
+

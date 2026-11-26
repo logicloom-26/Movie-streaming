@@ -1,0 +1,53 @@
+/**
+ * Centralized Ad & Monetization Configuration
+ *
+ * StreamVerse supports top high-CPM ad networks for streaming websites:
+ * - Adsterra (Banners, Social Bar, Direct Smartlink)
+ * - Monetag (Popunder, Push, Direct Smartlink)
+ * - Custom Direct Links / CPA Smartlinks
+ */
+
+export interface AdConfig {
+  // Direct Link / Popunder URL (triggers on Pre-Roll / Mid-Roll ad gate or click)
+  directSmartLink: string;
+
+  // Adsterra Banners (728x90 Leaderboard & 300x250 Rectangle)
+  adsterra: {
+    banner728x90Key: string;
+    banner728x90Src: string;
+    banner300x250Key: string;
+    banner300x250Src: string;
+    socialBarScriptUrl: string;
+  };
+
+  // Monetag configuration
+  monetag: {
+    zoneTagScriptUrl: string;
+  };
+
+  // Ad frequency controls
+  settings: {
+    prerollDurationSeconds: number;
+    prerollSkippableAfter: number;
+    midrollIntervalMinutes: number;
+  };
+}
+
+export const ADS_CONFIG: AdConfig = {
+  directSmartLink: process.env.NEXT_PUBLIC_POPUNDER_URL || '',
+  adsterra: {
+    banner728x90Key: process.env.NEXT_PUBLIC_ADSTERRA_728x90_KEY || '',
+    banner728x90Src: process.env.NEXT_PUBLIC_ADSTERRA_728x90_SRC || '',
+    banner300x250Key: process.env.NEXT_PUBLIC_ADSTERRA_300x250_KEY || '',
+    banner300x250Src: process.env.NEXT_PUBLIC_ADSTERRA_300x250_SRC || '',
+    socialBarScriptUrl: process.env.NEXT_PUBLIC_ADSTERRA_SOCIAL_BAR || '',
+  },
+  monetag: {
+    zoneTagScriptUrl: process.env.NEXT_PUBLIC_MONETAG_SCRIPT || '',
+  },
+  settings: {
+    prerollDurationSeconds: 15, // High CTR without frustrating users
+    prerollSkippableAfter: 5,
+    midrollIntervalMinutes: 15,
+  },
+};

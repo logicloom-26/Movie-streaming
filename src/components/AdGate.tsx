@@ -1,0 +1,203 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import { Timer, ExternalLink, ShieldCheck, SkipForward, Play, Sparkles } from 'lucide-react';
+import { ADS_CONFIG } from '@/lib/ads';
+
+interface AdGateProps {
+  type: 'preroll' | 'midroll';
+  durationSeconds?: number;     // e.g. 60 seconds
+  skippableAfter?: number;      // e.g. 10 seconds
+  onComplete: () => void;
+  adUrl?: string;
+  title?: string;
+}
+
+export default function AdGate({
+  type,
+  durationSeconds = 60,
+  skippableAfter = 10,
+  onComplete,
+  adUrl = '',
+  title = 'Sponsored Presentation',
+}: AdGateProps) {
+  const [timeLeft, setTimeLeft] = useState(durationSeconds);
+  const [canSkip, setCanSkip] = useState(skippableAfter <= 0);
+
+  // Active Monetag / Adsterra SmartLink URL
+  const targetUrl = adUrl || ADS_CONFIG.directSmartLink || process.env.NEXT_PUBLIC_POPUNDER_URL || '';
+
+  // Adsterra Banner Setup for in-player display
+  const bannerKey = ADS_CONFIG.adsterra.banner300x250Key || ADS_CONFIG.adsterra.banner728x90Key;
+  const isSquare = Boolean(ADS_CONFIG.adsterra.banner300x250Key);
+  const bannerWidth = isSquare ? 300 : 728;
+  const bannerHeight = isSquare ? 250 : 90;
+  const bannerSrc = isSquare
+    ? ADS_CONFIG.adsterra.banner300x250Src || `//www.highperformanceformat.com/${bannerKey}/invoke.js`
+    : ADS_CONFIG.adsterra.banner728x90Src || `//www.highperformanceformat.com/${bannerKey}/invoke.js`;
+
+  const iframeHtml = bannerKey
+    ? `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="utf-8">
+          <style>
+            body { margin: 0; padding: 0; display: flex; justify-content: center; align-items: center; background: transparent; overflow: hidden; }
+          </style>
+        </head>
+        <body>
+          <script type="text/javascript">
+            atOptions = {
+              'key' : '${bannerKey}',
+              'format' : 'iframe',
+              'height' : ${bannerHeight},
+              'width' : ${bannerWidth},
+              'params' : {}
+            };
+          </script>
+          <script type="text/javascript" src="${bannerSrc}"></script>
+        </body>
+      </html>
+    `
+    : '';
+
+  // Safe ad opener: disabled by default to prevent rogue popunder tabs
+  const triggerAdTabOnce = () => {
+    // Disabled to guarantee clean ad-free experience without vulgar popups
+    return;
+  };
+
+  // Countdown timer
+  useEffect(() => {
+    if (timeLeft <= 0) {
+      onComplete();
+      return;
+    }
+
+    const timer = setInterval(() => {
+      setTimeLeft(prev => {
+        const next = Math.max(0, prev - 1);
+        const elapsed = durationSeconds - next;
+        if (skippableAfter > 0 && elapsed >= skippableAfter) {
+          setCanSkip(true);
+        }
+        return next;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [timeLeft, durationSeconds, skippableAfter, onComplete]);
+
+  const handleSkipClick = () => {
+    // Directly skip ad and start video without opening any tabs
+    onComplete();
+  };
+
+  const handleSponsorClick = () => {
+    triggerAdTabOnce();
+  };
+
+  const progressPercent = ((durationSeconds - timeLeft) / durationSeconds) * 100;
+  const skipCountdown = Math.max(0, skippableAfter - (durationSeconds - timeLeft));
+
+  return (
+    <div className="absolute inset-0 z-40 bg-neutral-950/95 backdrop-blur-xl flex flex-col justify-between p-6 sm:p-8 animate-in fade-in duration-300 select-none">
+      {/* Top Status Bar */}
+      <div className="flex items-center justify-between gap-4">
+        <div className="flex items-center gap-2.5">
+          <span className="px-2.5 py-1 rounded-md bg-white/10 text-neutral-300 border border-white/10 text-[11px] font-semibold uppercase tracking-wider">
+            Sponsored
+          </span>
+        </div>
+
+        {/* Countdown Timer */}
+        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neutral-900 border border-white/10 text-white font-mono text-xs shadow-lg">
+          <Timer className="w-4 h-4 text-red-500" />
+          <span>Video starts in <strong>{timeLeft}s</strong></span>
+        </div>
+      </div>
+
+      {/* Center Showcase Area */}
+      <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto space-y-3.5 my-auto w-full px-2">
+        {/* Live Ad Unit */}
+        {bannerKey ? (
+          <div
+            className="relative group p-2 rounded-2xl bg-neutral-900/90 border border-white/10 shadow-2xl overflow-hidden max-w-full transition-all"
+            title="Sponsor presentation"
+          >
+            <iframe
+              title="adsterra-preroll-ad"
+              srcDoc={iframeHtml}
+              width={bannerWidth}
+              height={bannerHeight}
+              scrolling="no"
+              frameBorder="0"
+              className="max-w-full rounded-xl"
+              sandbox="allow-scripts allow-same-origin allow-forms"
+            />
+          </div>
+        ) : (
+          <div className="p-6 rounded-2xl bg-neutral-900/80 border border-white/10 max-w-md w-full">
+            <Sparkles className="w-8 h-8 text-red-500 mx-auto mb-2" />
+            <h3 className="text-lg font-bold text-white">Sponsored Presentation</h3>
+            <p className="text-xs text-neutral-400 mt-1">Connecting to stream servers...</p>
+          </div>
+        )}
+
+        {/* Sponsor Action Button */}
+        {targetUrl && (
+          <div className="flex flex-col items-center gap-1">
+            <button
+              onClick={handleSponsorClick}
+              className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-xl shadow-red-600/30 cursor-pointer"
+            >
+              <span>Visit Sponsor / Support Site</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </button>
+            <span className="text-[11px] text-neutral-400">
+              Clicking the ad opens sponsor in a new tab and supports free streaming
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom Progress Bar & Skip Controls */}
+      <div className="space-y-3 pt-4 border-t border-white/10">
+        <div className="flex items-center justify-between text-xs">
+          <div className="flex items-center gap-2 text-neutral-400 text-[11px]">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <span>Ad 1 of 1</span>
+          </div>
+
+          {/* Skip Button */}
+          {skippableAfter > 0 && (
+            <div>
+              {canSkip ? (
+                <button
+                  onClick={handleSkipClick}
+                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-lg shadow-red-600/30 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                >
+                  <span>Skip Ad</span>
+                  <SkipForward className="w-4 h-4 fill-current" />
+                </button>
+              ) : (
+                <div className="px-3.5 py-1.5 rounded-xl bg-neutral-900 border border-white/10 text-neutral-400 text-xs font-medium">
+                  Skip in {skipCountdown}s
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+
+        {/* Progress Bar */}
+        <div className="w-full h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+          <div
+            className="h-full bg-gradient-to-r from-red-600 to-amber-500 transition-all duration-1000 ease-linear rounded-full"
+            style={{ width: `${progressPercent}%` }}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
