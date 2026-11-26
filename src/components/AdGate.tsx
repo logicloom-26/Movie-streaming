@@ -1,7 +1,7 @@
 'use client';
 
-import React, { useState, useEffect, useRef } from 'react';
-import { Timer, ExternalLink, ShieldCheck, SkipForward, Play, Sparkles } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Timer, ExternalLink, ShieldCheck, SkipForward, Sparkles } from 'lucide-react';
 import { ADS_CONFIG } from '@/lib/ads';
 
 interface AdGateProps {
@@ -64,7 +64,6 @@ export default function AdGate({
 
   // Safe ad opener: disabled by default to prevent rogue popunder tabs
   const triggerAdTabOnce = () => {
-    // Disabled to guarantee clean ad-free experience without vulgar popups
     return;
   };
 
@@ -90,7 +89,6 @@ export default function AdGate({
   }, [timeLeft, durationSeconds, skippableAfter, onComplete]);
 
   const handleSkipClick = () => {
-    // Directly skip ad and start video without opening any tabs
     onComplete();
   };
 
@@ -102,28 +100,47 @@ export default function AdGate({
   const skipCountdown = Math.max(0, skippableAfter - (durationSeconds - timeLeft));
 
   return (
-    <div className="absolute inset-0 z-40 bg-neutral-950/95 backdrop-blur-xl flex flex-col justify-between p-6 sm:p-8 animate-in fade-in duration-300 select-none">
+    <div className="absolute inset-0 z-40 bg-neutral-950/95 backdrop-blur-xl flex flex-col justify-between p-2.5 sm:p-6 animate-in fade-in duration-300 select-none overflow-hidden">
+      {/* ALWAYS-VISIBLE FLOATING TOP-RIGHT SKIP / COUNTDOWN BUTTON (GUARANTEED FOR MOBILE) */}
+      <div className="absolute top-2 right-2 sm:top-3 sm:right-3 z-50 pointer-events-auto">
+        {canSkip ? (
+          <button
+            onClick={handleSkipClick}
+            className="flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-xs sm:text-sm shadow-2xl shadow-red-600/50 transition-all hover:scale-105 active:scale-95 cursor-pointer ring-2 ring-white/30 animate-pulse"
+          >
+            <span>Skip Ad</span>
+            <SkipForward className="w-3.5 h-3.5 sm:w-4 sm:h-4 fill-current" />
+          </button>
+        ) : (
+          <div className="flex items-center gap-1.5 px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-black/80 border border-white/20 text-neutral-300 font-mono text-[11px] sm:text-xs backdrop-blur-md shadow-lg">
+            <Timer className="w-3.5 h-3.5 text-amber-400" />
+            <span>Skip in <strong className="text-white">{skipCountdown}s</strong></span>
+          </div>
+        )}
+      </div>
+
       {/* Top Status Bar */}
-      <div className="flex items-center justify-between gap-4">
-        <div className="flex items-center gap-2.5">
-          <span className="px-2.5 py-1 rounded-md bg-white/10 text-neutral-300 border border-white/10 text-[11px] font-semibold uppercase tracking-wider">
+      <div className="flex items-center justify-between gap-2 pr-28 sm:pr-0">
+        <div className="flex items-center gap-2">
+          <span className="px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-md bg-white/10 text-neutral-300 border border-white/10 text-[10px] sm:text-[11px] font-semibold uppercase tracking-wider">
             Sponsored
           </span>
+          <span className="hidden sm:inline text-xs text-neutral-400 truncate max-w-xs">{title}</span>
         </div>
 
-        {/* Countdown Timer */}
-        <div className="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-neutral-900 border border-white/10 text-white font-mono text-xs shadow-lg">
-          <Timer className="w-4 h-4 text-red-500" />
-          <span>Video starts in <strong>{timeLeft}s</strong></span>
+        {/* Desktop Countdown Badge */}
+        <div className="hidden sm:flex items-center gap-2 px-3 py-1 rounded-full bg-neutral-900 border border-white/10 text-white font-mono text-xs shadow-lg">
+          <Timer className="w-3.5 h-3.5 text-red-500" />
+          <span>Starts in <strong>{timeLeft}s</strong></span>
         </div>
       </div>
 
       {/* Center Showcase Area */}
-      <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto space-y-3.5 my-auto w-full px-2">
+      <div className="flex flex-col items-center justify-center text-center max-w-4xl mx-auto space-y-2 sm:space-y-3.5 my-auto w-full px-1">
         {/* Live Ad Unit */}
         {bannerKey ? (
           <div
-            className="relative group p-2 rounded-2xl bg-neutral-900/90 border border-white/10 shadow-2xl overflow-hidden max-w-full transition-all"
+            className="relative group p-1.5 sm:p-2 rounded-2xl bg-neutral-900/90 border border-white/10 shadow-2xl overflow-hidden max-w-full scale-90 sm:scale-100 origin-center transition-all"
             title="Sponsor presentation"
           >
             <iframe
@@ -138,10 +155,10 @@ export default function AdGate({
             />
           </div>
         ) : (
-          <div className="p-6 rounded-2xl bg-neutral-900/80 border border-white/10 max-w-md w-full">
-            <Sparkles className="w-8 h-8 text-red-500 mx-auto mb-2" />
-            <h3 className="text-lg font-bold text-white">Sponsored Presentation</h3>
-            <p className="text-xs text-neutral-400 mt-1">Connecting to stream servers...</p>
+          <div className="p-3 sm:p-6 rounded-2xl bg-neutral-900/80 border border-white/10 max-w-md w-full">
+            <Sparkles className="w-6 h-6 sm:w-8 sm:h-8 text-red-500 mx-auto mb-1.5" />
+            <h3 className="text-sm sm:text-base font-bold text-white">Connecting to Stream...</h3>
+            <p className="text-[11px] sm:text-xs text-neutral-400 mt-0.5">High definition server initialization</p>
           </div>
         )}
 
@@ -150,39 +167,39 @@ export default function AdGate({
           <div className="flex flex-col items-center gap-1">
             <button
               onClick={handleSponsorClick}
-              className="flex items-center gap-2 px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-xl shadow-red-600/30 cursor-pointer"
+              className="flex items-center gap-1.5 px-4 py-1.5 sm:px-6 sm:py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[11px] sm:text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-xl shadow-red-600/30 cursor-pointer"
             >
-              <span>Visit Sponsor / Support Site</span>
-              <ExternalLink className="w-3.5 h-3.5" />
+              <span>Visit Sponsor</span>
+              <ExternalLink className="w-3 h-3" />
             </button>
-            <span className="text-[11px] text-neutral-400">
-              Clicking the ad opens sponsor in a new tab and supports free streaming
+            <span className="hidden sm:inline text-[11px] text-neutral-400">
+              Supports free streaming on StreamVerse
             </span>
           </div>
         )}
       </div>
 
-      {/* Bottom Progress Bar & Skip Controls */}
-      <div className="space-y-3 pt-4 border-t border-white/10">
+      {/* Bottom Progress Bar & Desktop Skip Controls */}
+      <div className="space-y-2 pt-2 sm:pt-3 border-t border-white/10">
         <div className="flex items-center justify-between text-xs">
-          <div className="flex items-center gap-2 text-neutral-400 text-[11px]">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+          <div className="flex items-center gap-1.5 text-neutral-400 text-[10px] sm:text-[11px]">
+            <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
             <span>Ad 1 of 1</span>
           </div>
 
-          {/* Skip Button */}
+          {/* Bottom Skip Button (Desktop / larger screens) */}
           {skippableAfter > 0 && (
-            <div>
+            <div className="hidden sm:block">
               {canSkip ? (
                 <button
                   onClick={handleSkipClick}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-lg shadow-red-600/30 transition-all hover:scale-105 active:scale-95 cursor-pointer"
+                  className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-lg shadow-red-600/30 transition-all hover:scale-105 active:scale-95 cursor-pointer"
                 >
                   <span>Skip Ad</span>
-                  <SkipForward className="w-4 h-4 fill-current" />
+                  <SkipForward className="w-3.5 h-3.5 fill-current" />
                 </button>
               ) : (
-                <div className="px-3.5 py-1.5 rounded-xl bg-neutral-900 border border-white/10 text-neutral-400 text-xs font-medium">
+                <div className="px-3 py-1 rounded-xl bg-neutral-900 border border-white/10 text-neutral-400 text-xs font-medium">
                   Skip in {skipCountdown}s
                 </div>
               )}
@@ -191,7 +208,7 @@ export default function AdGate({
         </div>
 
         {/* Progress Bar */}
-        <div className="w-full h-1.5 bg-neutral-800 rounded-full overflow-hidden">
+        <div className="w-full h-1 sm:h-1.5 bg-neutral-800 rounded-full overflow-hidden">
           <div
             className="h-full bg-gradient-to-r from-red-600 to-amber-500 transition-all duration-1000 ease-linear rounded-full"
             style={{ width: `${progressPercent}%` }}

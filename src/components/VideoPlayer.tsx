@@ -260,28 +260,31 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
   return (
     <div className="w-full flex flex-col gap-3 relative">
       {/* Top Bar: Server Controls & Audio Dub Controls (only for content with dub available) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-neutral-900/90 border border-white/10 text-xs shadow-xl">
-        {/* Left: Active Server Switcher */}
-        <div className="flex flex-wrap items-center gap-2 text-neutral-200 font-bold">
-          <Server className="w-4 h-4 text-red-500" />
-          <span>Active Server:</span>
-          <div className="flex flex-wrap items-center gap-1.5 ml-1">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 p-2.5 sm:p-3 rounded-2xl bg-neutral-900/90 border border-white/10 text-xs shadow-xl">
+        {/* Left: Active Server Switcher (Horizontally scrollable on mobile) */}
+        <div className="flex items-center gap-2 text-neutral-200 font-bold overflow-hidden w-full sm:w-auto">
+          <div className="flex items-center gap-1.5 shrink-0 text-red-500">
+            <Server className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+            <span className="hidden sm:inline">Active Server:</span>
+            <span className="sm:hidden text-[11px]">Server:</span>
+          </div>
+          <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar py-0.5 flex-nowrap w-full">
             {media.hindi_youtube_id ? (
               <>
                 <button
                   onClick={() => handleServerChange('youtube')}
-                  className={`px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${
                     activeServer === 'youtube'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40 ring-1 ring-white/30'
                       : 'bg-red-600/20 text-red-300 hover:bg-red-600/30'
                   }`}
                 >
                   <span>▶</span>
-                  <span>Server 1 (Official Hindi Full Movie - 4K)</span>
+                  <span>Server 1 (Hindi Full Movie)</span>
                 </button>
                 <button
                   onClick={() => handleServerChange('vidlink')}
-                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'vidlink'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -291,7 +294,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                 </button>
                 <button
                   onClick={() => handleServerChange('autoembed')}
-                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'autoembed'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -301,7 +304,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                 </button>
                 <button
                   onClick={() => handleServerChange('twoembed')}
-                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'twoembed'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -311,7 +314,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                 </button>
                 <button
                   onClick={() => handleServerChange('vidsrc_su')}
-                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'vidsrc_su'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -321,7 +324,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                 </button>
                 <button
                   onClick={() => handleServerChange('smashystream')}
-                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'smashystream'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -335,18 +338,18 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
               <>
                 <button
                   onClick={() => handleServerChange('autoembed')}
-                  className={`px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${
                     activeServer === 'autoembed'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
                   <span>⚡</span>
-                  <span>Server 1 (AutoEmbed HD - Bollywood)</span>
+                  <span>Server 1 (AutoEmbed HD)</span>
                 </button>
                 <button
                   onClick={() => handleServerChange('twoembed')}
-                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'twoembed'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -356,7 +359,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                 </button>
                 <button
                   onClick={() => handleServerChange('vidsrc_su')}
-                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'vidsrc_su'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -366,7 +369,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                 </button>
                 <button
                   onClick={() => handleServerChange('vidlink')}
-                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'vidlink'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -376,7 +379,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                 </button>
                 <button
                   onClick={() => handleServerChange('smashystream')}
-                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'smashystream'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -390,18 +393,18 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
               <>
                 <button
                   onClick={() => handleServerChange('vidlink')}
-                  className={`px-3 py-1.5 rounded-xl font-bold transition-all flex items-center gap-1.5 ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${
                     activeServer === 'vidlink'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
                   <span>⚡</span>
-                  <span>Server 1 (VidLink HD - Clean)</span>
+                  <span>Server 1 (VidLink HD)</span>
                 </button>
                 <button
                   onClick={() => handleServerChange('autoembed')}
-                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'autoembed'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -411,17 +414,17 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                 </button>
                 <button
                   onClick={() => handleServerChange('twoembed')}
-                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'twoembed'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 3 (2Embed Multi-Server)
+                  Server 3 (2Embed Multi)
                 </button>
                 <button
                   onClick={() => handleServerChange('vidsrc_su')}
-                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'vidsrc_su'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -431,7 +434,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                 </button>
                 <button
                   onClick={() => handleServerChange('smashystream')}
-                  className={`px-3 py-1.5 rounded-xl font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'smashystream'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -445,7 +448,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
         </div>
 
         {/* Right: Audio Selection & Anti-Popup Shield Badge */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-1.5 sm:pt-0 border-t sm:border-t-0 border-white/5">
           <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-semibold text-[11px] shadow-sm">
             <ShieldCheck className="w-3.5 h-3.5" />
             <span>Ad &amp; Popup Shield Active</span>

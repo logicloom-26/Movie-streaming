@@ -74,17 +74,21 @@ export default function AdBanner({
     `;
 
     return (
-      <div className={`w-full flex justify-center items-center my-4 overflow-hidden ${className}`}>
-        <iframe
-          title={`ad-banner-${format}`}
-          srcDoc={iframeHtml}
-          width={width}
-          height={height}
-          scrolling="no"
-          frameBorder="0"
-          className="rounded-lg shadow-lg border border-white/5"
-          sandbox="allow-scripts allow-same-origin allow-forms"
-        />
+      <div className={`w-full flex justify-center items-center my-3 sm:my-4 overflow-hidden ${className}`}>
+        <div className="max-w-full overflow-hidden flex justify-center items-center">
+          <div className={isLeaderboard ? "flex justify-center origin-center scale-[0.45] min-[400px]:scale-[0.52] sm:scale-[0.75] md:scale-100 -my-6 sm:-my-2 md:my-0" : "flex justify-center"}>
+            <iframe
+              title={`ad-banner-${format}`}
+              srcDoc={iframeHtml}
+              width={width}
+              height={height}
+              scrolling="no"
+              frameBorder="0"
+              className="rounded-lg shadow-lg border border-white/5"
+              sandbox="allow-scripts allow-same-origin allow-forms"
+            />
+          </div>
+        </div>
       </div>
     );
   }

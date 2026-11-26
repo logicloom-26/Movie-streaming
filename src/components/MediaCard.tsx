@@ -36,7 +36,7 @@ export default function MediaCard({ media }: MediaCardProps) {
   const watchUrl = `/watch/${media.type}/${media.id}`;
 
   return (
-    <div className="group relative flex flex-col flex-shrink-0 w-44 sm:w-52 transition-all duration-300">
+    <div className="group relative flex flex-col flex-shrink-0 w-36 min-[420px]:w-40 sm:w-52 transition-all duration-300">
       {/* Poster Thumbnail Box */}
       <Link
         href={watchUrl}
