@@ -36,8 +36,8 @@ export interface AdConfig {
 export const ADS_CONFIG: AdConfig = {
   directSmartLink: process.env.NEXT_PUBLIC_POPUNDER_URL || '',
   adsterra: {
-    banner728x90Key: process.env.NEXT_PUBLIC_ADSTERRA_728x90_KEY || '',
-    banner728x90Src: process.env.NEXT_PUBLIC_ADSTERRA_728x90_SRC || '',
+    banner728x90Key: process.env.NEXT_PUBLIC_ADSTERRA_728x90_KEY || '2262ae105b4d2583edd8cdc8ad4d6e0a',
+    banner728x90Src: process.env.NEXT_PUBLIC_ADSTERRA_728x90_SRC || 'https://bancadeltempoidea.org/22/2262ae105b4d2583edd8cdc8ad4d6e0a',
     banner300x250Key: process.env.NEXT_PUBLIC_ADSTERRA_300x250_KEY || '',
     banner300x250Src: process.env.NEXT_PUBLIC_ADSTERRA_300x250_SRC || '',
     socialBarScriptUrl: process.env.NEXT_PUBLIC_ADSTERRA_SOCIAL_BAR || '',

@@ -140,19 +140,21 @@ export default function AdGate({
         {/* Live Ad Unit */}
         {bannerKey ? (
           <div
-            className="relative group p-1.5 sm:p-2 rounded-2xl bg-neutral-900/90 border border-white/10 shadow-2xl overflow-hidden max-w-full scale-90 sm:scale-100 origin-center transition-all"
+            className="relative group p-1 sm:p-2 rounded-2xl bg-neutral-900/90 border border-white/10 shadow-2xl overflow-hidden max-w-full transition-all flex items-center justify-center"
             title="Sponsor presentation"
           >
-            <iframe
-              title="adsterra-preroll-ad"
-              srcDoc={iframeHtml}
-              width={bannerWidth}
-              height={bannerHeight}
-              scrolling="no"
-              frameBorder="0"
-              className="max-w-full rounded-xl"
-              sandbox="allow-scripts allow-same-origin allow-forms"
-            />
+            <div className="flex items-center justify-center max-w-full overflow-hidden origin-center scale-[0.42] min-[400px]:scale-[0.52] sm:scale-[0.8] md:scale-100 -my-6 min-[400px]:-my-5 sm:-my-2 md:my-0">
+              <iframe
+                title="adsterra-preroll-ad"
+                srcDoc={iframeHtml}
+                width={bannerWidth}
+                height={bannerHeight}
+                scrolling="no"
+                frameBorder="0"
+                className="rounded-xl"
+                sandbox="allow-scripts allow-same-origin allow-forms"
+              />
+            </div>
           </div>
         ) : (
           <div className="p-3 sm:p-6 rounded-2xl bg-neutral-900/80 border border-white/10 max-w-md w-full">
