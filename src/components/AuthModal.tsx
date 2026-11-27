@@ -149,7 +149,7 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signin' }: A
                   required
                   value={name}
                   onChange={e => setName(e.target.value)}
-                  placeholder="e.g. Sahil M"
+                  placeholder="e.g. Alex Morgan"
                   className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 pl-10 pr-4 text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-red-500 transition-all"
                 />
                 <UserIcon className="w-4 h-4 text-neutral-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
