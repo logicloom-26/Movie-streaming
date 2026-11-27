@@ -15,36 +15,7 @@ export default function ContinueWatchingRow() {
 
   const loadData = () => {
     const rawHistory = getWatchHistory();
-    // Auto-heal any legacy mismatched backdrop for Jawan
-    let modified = false;
-    const healed = rawHistory.map(item => {
-      if (
-        item.media &&
-        (String(item.media.id) === 'movie-872906' || item.media.title?.toLowerCase() === 'jawan')
-      ) {
-        if (
-          item.media.backdrop_path?.includes('8b8R8l88Qje9dn9OE8PY05Nxl1X') ||
-          !item.media.backdrop_path?.includes('jawan')
-        ) {
-          item.media.backdrop_path = '/posters/jawan-backdrop.jpg';
-          item.media.poster_path = '/posters/jawan.jpg';
-          modified = true;
-        }
-      }
-      return item;
-    });
-
-    if (modified && typeof window !== 'undefined') {
-      const activeUser = getCurrentUser();
-      const storageKey = activeUser
-        ? `streamverse_history_${activeUser.id}`
-        : 'streamverse_history_guest';
-      try {
-        localStorage.setItem(storageKey, JSON.stringify(healed));
-      } catch {}
-    }
-
-    setHistory(healed);
+    setHistory(rawHistory);
     setUser(getCurrentUser());
   };
 
@@ -143,6 +114,12 @@ export default function ContinueWatchingRow() {
                         : (item.media.backdrop_path || item.media.poster_path)
                     }
                     alt={item.media.title}
+                    onError={e => {
+                      const target = e.currentTarget;
+                      if (item.media.poster_path && target.src !== item.media.poster_path) {
+                        target.src = item.media.poster_path;
+                      }
+                    }}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent group-hover:from-black/60 transition-colors flex items-center justify-center">

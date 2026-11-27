@@ -1,5 +1,28 @@
 import { MediaItem, WatchHistoryItem } from '@/types';
 import { getCurrentUser } from './auth';
+import { CURATED_CATALOG } from './api';
+
+export function healMediaItem(media: MediaItem): MediaItem {
+  if (!media) return media;
+  const match = CURATED_CATALOG.find(
+    c =>
+      String(c.id) === String(media.id) ||
+      (c.tmdb_id && media.tmdb_id && Number(c.tmdb_id) === Number(media.tmdb_id)) ||
+      (c.title && media.title && c.title.toLowerCase().trim() === media.title.toLowerCase().trim())
+  );
+  if (match) {
+    return {
+      ...media,
+      title: match.title,
+      poster_path: match.poster_path,
+      backdrop_path: match.backdrop_path,
+      type: match.type || media.type,
+      quality: match.quality || media.quality,
+      vote_average: match.vote_average || media.vote_average,
+    };
+  }
+  return media;
+}
 
 function getActiveStorageKeys() {
   const user = getCurrentUser();
@@ -64,7 +87,26 @@ export async function syncFromMongo(): Promise<void> {
 export function getWatchlist(): MediaItem[] {
   if (typeof window === 'undefined') return [];
   const { watchlistKey } = getActiveStorageKeys();
-  return safeParse<MediaItem[]>(watchlistKey, []);
+  const raw = safeParse<MediaItem[]>(watchlistKey, []);
+  let modified = false;
+  const healed = raw.map(item => {
+    const fresh = healMediaItem(item);
+    if (
+      fresh.backdrop_path !== item.backdrop_path ||
+      fresh.poster_path !== item.poster_path ||
+      fresh.title !== item.title
+    ) {
+      modified = true;
+      return fresh;
+    }
+    return item;
+  });
+  if (modified) {
+    try {
+      localStorage.setItem(watchlistKey, JSON.stringify(healed));
+    } catch {}
+  }
+  return healed;
 }
 
 export function addToWatchlist(item: MediaItem): void {
@@ -72,9 +114,10 @@ export function addToWatchlist(item: MediaItem): void {
   const user = getCurrentUser();
   const { watchlistKey } = getActiveStorageKeys();
   const list = getWatchlist();
+  const healed = healMediaItem(item);
 
-  if (!list.some(i => i.id === item.id)) {
-    list.unshift(item);
+  if (!list.some(i => String(i.id) === String(healed.id))) {
+    list.unshift(healed);
     localStorage.setItem(watchlistKey, JSON.stringify(list));
     window.dispatchEvent(new Event('watchlist_updated'));
 
@@ -83,7 +126,7 @@ export function addToWatchlist(item: MediaItem): void {
       fetch('/api/user/watchlist', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ userId: user.id, media: item }),
+        body: JSON.stringify({ userId: user.id, media: healed }),
       }).catch(() => {});
     }
   }
@@ -116,7 +159,34 @@ export function getWatchHistory(): WatchHistoryItem[] {
   if (!user) return []; // Continue watching is strictly for signed-in accounts
 
   const { historyKey } = getActiveStorageKeys();
-  return safeParse<WatchHistoryItem[]>(historyKey, []);
+  const rawList = safeParse<WatchHistoryItem[]>(historyKey, []);
+  let modified = false;
+
+  const healedList = rawList.map(item => {
+    if (item && item.media) {
+      const freshMedia = healMediaItem(item.media);
+      if (
+        freshMedia.backdrop_path !== item.media.backdrop_path ||
+        freshMedia.poster_path !== item.media.poster_path ||
+        freshMedia.title !== item.media.title
+      ) {
+        modified = true;
+        return {
+          ...item,
+          media: freshMedia,
+        };
+      }
+    }
+    return item;
+  });
+
+  if (modified) {
+    try {
+      localStorage.setItem(historyKey, JSON.stringify(healedList));
+    } catch {}
+  }
+
+  return healedList;
 }
 
 export function getMediaProgress(mediaId: string | number): WatchHistoryItem | undefined {
@@ -136,10 +206,12 @@ export function saveWatchProgress(
   if (!user) return; // Only track watch progress for logged-in accounts
   const { historyKey } = getActiveStorageKeys();
 
-  const history = getWatchHistory().filter(h => String(h.id) !== String(media.id));
+  const healedMedia = healMediaItem(media);
+
+  const history = getWatchHistory().filter(h => String(h.id) !== String(healedMedia.id));
   const newEntry: WatchHistoryItem = {
-    id: media.id,
-    media,
+    id: healedMedia.id,
+    media: healedMedia,
     season,
     episode,
     progressSeconds: Math.floor(Math.max(0, progressSeconds)),
@@ -158,7 +230,7 @@ export function saveWatchProgress(
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
       userId: user.id,
-      media,
+      media: healedMedia,
       progressSeconds,
       durationSeconds,
       season,
