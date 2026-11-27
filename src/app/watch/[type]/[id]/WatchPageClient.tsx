@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { Star, Check, Plus, Film } from 'lucide-react';
+import { Star, Check, Plus, Film, ChevronLeft } from 'lucide-react';
 import { MediaItem, Episode } from '@/types';
 import VideoPlayer from '@/components/VideoPlayer';
 import EpisodeSelector from '@/components/EpisodeSelector';
@@ -67,22 +67,21 @@ export default function WatchPageClient({
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-20 sm:pt-24 pb-12 sm:pb-16 space-y-4 sm:space-y-8">
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 pt-18 sm:pt-24 pb-12 sm:pb-16 space-y-3 sm:space-y-6">
       {/* Breadcrumb / Title Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div>
-          <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] sm:text-xs text-neutral-400 mb-1">
-            <Link href="/" className="hover:text-white transition-colors">Home</Link>
+      <div className="flex items-center justify-between gap-2.5">
+        <div className="min-w-0 flex-1">
+          <Link href="/" className="inline-flex items-center gap-1 text-[11px] sm:text-xs text-neutral-400 hover:text-white mb-0.5 transition-colors">
+            <ChevronLeft className="w-3.5 h-3.5" />
+            <span>Home</span>
             <span>/</span>
             <span className="capitalize">{media.type}</span>
-            <span>/</span>
-            <span className="text-neutral-200 truncate max-w-[160px] sm:max-w-xs">{media.title}</span>
-          </div>
-          <h1 className="text-xl sm:text-3xl font-black text-white tracking-tight">
+          </Link>
+          <h1 className="text-lg sm:text-3xl font-black text-white tracking-tight truncate">
             {media.title}
             {isSeries && currentEpisode && (
-              <span className="text-red-500 font-normal text-sm sm:text-xl ml-1.5 sm:ml-2">
-                - S{currentEpisode.season_number || 1} Ep{currentEpisode.episode_number}: {currentEpisode.title}
+              <span className="text-red-500 font-normal text-xs sm:text-xl ml-1.5">
+                (S{currentEpisode.season_number || 1} Ep{currentEpisode.episode_number})
               </span>
             )}
           </h1>
@@ -91,17 +90,17 @@ export default function WatchPageClient({
         {/* Watchlist toggle */}
         <button
           onClick={toggleBookmark}
-          className="flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-medium text-xs transition-colors"
+          className="shrink-0 flex items-center gap-1.5 px-3 py-1.5 sm:px-4 sm:py-2 rounded-xl bg-white/10 hover:bg-white/15 border border-white/10 text-white font-medium text-xs transition-colors"
         >
           {bookmarked ? (
             <>
-              <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
-              <span>In Watchlist</span>
+              <Check className="w-3.5 h-3.5 text-emerald-400" />
+              <span className="hidden sm:inline">In Watchlist</span>
             </>
           ) : (
             <>
-              <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span>Add to Watchlist</span>
+              <Plus className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Add to Watchlist</span>
             </>
           )}
         </button>

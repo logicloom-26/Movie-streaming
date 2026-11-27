@@ -98,30 +98,30 @@ export default function HeroBanner({ media }: HeroBannerProps) {
           </p>
 
           {/* Action Buttons */}
-          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3.5 pt-2 sm:pt-3">
+          <div className="grid grid-cols-2 sm:flex sm:items-center gap-2 sm:gap-3.5 pt-2 sm:pt-3 w-full sm:w-auto">
             <Link
               href={watchUrl}
-              className="flex items-center gap-2 px-5 sm:px-7 py-2.5 sm:py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs sm:text-sm shadow-2xl shadow-red-600/40 transition-all hover:scale-105 active:scale-95 group"
+              className="flex items-center justify-center gap-2 px-3 sm:px-7 py-2.5 sm:py-3.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs sm:text-sm shadow-2xl shadow-red-600/40 transition-all active:scale-95 group text-center"
             >
               <div className="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white text-red-600 flex items-center justify-center group-hover:scale-110 transition-transform">
                 <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-current ml-0.5" />
               </div>
-              <span>Watch Now Free</span>
+              <span className="truncate">Watch Now</span>
             </Link>
 
             <button
               onClick={toggleBookmark}
-              className="flex items-center gap-2 px-4 sm:px-5 py-2.5 sm:py-3.5 rounded-xl bg-neutral-900/80 hover:bg-neutral-800 text-white font-semibold text-xs sm:text-sm border border-white/15 backdrop-blur-md transition-all hover:scale-105 active:scale-95 shadow-xl"
+              className="flex items-center justify-center gap-2 px-3 sm:px-5 py-2.5 sm:py-3.5 rounded-xl bg-neutral-900/80 hover:bg-neutral-800 text-white font-semibold text-xs sm:text-sm border border-white/15 backdrop-blur-md transition-all active:scale-95 shadow-xl text-center cursor-pointer"
             >
               {bookmarked ? (
                 <>
-                  <Check className="w-4 h-4 text-emerald-400" />
-                  <span>In Watchlist</span>
+                  <Check className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-emerald-400" />
+                  <span className="truncate">In Watchlist</span>
                 </>
               ) : (
                 <>
-                  <Plus className="w-4 h-4" />
-                  <span>Add to Watchlist</span>
+                  <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
+                  <span className="truncate">Add to Watchlist</span>
                 </>
               )}
             </button>

@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import Navbar from '@/components/Navbar';
+import BottomNav from '@/components/BottomNav';
 import Footer from '@/components/Footer';
 import AdProvider from '@/components/AdProvider';
 
@@ -68,9 +69,10 @@ export default function RootLayout({
       <body className="min-h-screen bg-[#08090d] text-neutral-100 flex flex-col selection:bg-red-600 selection:text-white overflow-x-hidden">
         <AdProvider>
           <Navbar />
-          <main className="flex-1">
+          <main className="flex-1 pb-16 md:pb-0">
             {children}
           </main>
+          <BottomNav />
           <Footer />
         </AdProvider>
       </body>

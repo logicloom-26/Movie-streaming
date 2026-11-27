@@ -672,8 +672,8 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
         </div>
       )}
 
-      {/* 1-Click Server Switcher Helper (Instant recovery if a host is missing content) */}
-      <div className="flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-neutral-900/90 border border-white/10 text-xs shadow-md">
+      {/* 1-Click Server Switcher Helper (Desktop recovery if a host is missing content) */}
+      <div className="hidden sm:flex flex-wrap items-center justify-between gap-2 p-2.5 rounded-2xl bg-neutral-900/90 border border-white/10 text-xs shadow-md">
         <div className="flex items-center gap-2 text-neutral-300">
           <RefreshCw className="w-3.5 h-3.5 text-amber-400 flex-shrink-0" />
           <span className="font-medium text-neutral-300 text-[11px]">
