@@ -59,13 +59,6 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signin' }: A
     }
   };
 
-  const handleFillDemo = () => {
-    setEmail('demo@streamverse.com');
-    setPassword('demo123');
-    setMode('signin');
-    setError(null);
-  };
-
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md animate-in fade-in duration-200">
       <div
@@ -218,19 +211,6 @@ export default function AuthModal({ isOpen, onClose, initialMode = 'signin' }: A
             )}
           </button>
         </form>
-
-        {/* Demo Fast Login Helper */}
-        <div className="mt-5 pt-4 border-t border-white/10 text-center">
-          <p className="text-[11px] text-neutral-400 mb-2">Want to test without typing?</p>
-          <button
-            type="button"
-            onClick={handleFillDemo}
-            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-xs text-neutral-300 hover:text-white transition-colors"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-            <span>Use Demo Account (demo@streamverse.com)</span>
-          </button>
-        </div>
       </div>
     </div>
   );
