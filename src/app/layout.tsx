@@ -4,6 +4,8 @@ import Navbar from '@/components/Navbar';
 import BottomNav from '@/components/BottomNav';
 import Footer from '@/components/Footer';
 import AdProvider from '@/components/AdProvider';
+import PWAProvider from '@/components/PWAProvider';
+import InstallAppBanner from '@/components/InstallAppBanner';
 
 export const viewport: Viewport = {
   themeColor: '#08090d',
@@ -32,6 +34,12 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: 'StreamVerse' }],
   creator: 'StreamVerse',
+  manifest: '/manifest.webmanifest',
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: 'black-translucent',
+    title: 'StreamVerse',
+  },
   openGraph: {
     type: 'website',
     locale: 'en_US',
@@ -56,6 +64,7 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: '/favicon.ico',
+    apple: '/apple-touch-icon.png',
   },
 };
 
@@ -67,14 +76,17 @@ export default function RootLayout({
   return (
     <html lang="en" className="dark">
       <body className="min-h-screen bg-[#08090d] text-neutral-100 flex flex-col selection:bg-red-600 selection:text-white overflow-x-hidden">
-        <AdProvider>
-          <Navbar />
-          <main className="flex-1 pb-16 md:pb-0">
-            {children}
-          </main>
-          <BottomNav />
-          <Footer />
-        </AdProvider>
+        <PWAProvider>
+          <AdProvider>
+            <Navbar />
+            <main className="flex-1 pb-16 md:pb-0">
+              {children}
+            </main>
+            <BottomNav />
+            <Footer />
+            <InstallAppBanner />
+          </AdProvider>
+        </PWAProvider>
       </body>
     </html>
   );

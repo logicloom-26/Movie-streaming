@@ -2,7 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Server, ShieldCheck, Timer, RefreshCw, Mic, Sparkles, CheckCircle2, Film,
+  Server, ShieldCheck, ShieldAlert, Timer, RefreshCw, Mic, Sparkles, CheckCircle2, Film,
   Settings, Check, X, Subtitles, Info, History, Play, RotateCcw, Clock, CloudCheck
 } from 'lucide-react';
 import { MediaItem, Episode, User } from '@/types';
@@ -61,6 +61,33 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
     return 'vidsrc_sh';
   });
   const [iframeKey, setIframeKey] = useState(0);
+
+  // Anti-Popup AdShield: Enforces hardware-level iframe sandbox to block third-party popup tabs
+  const [adShield, setAdShield] = useState<boolean>(true);
+  const [showShieldToast, setShowShieldToast] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('streamverse_adshield');
+      if (saved !== null) {
+        setAdShield(saved === 'true');
+      }
+    }
+  }, []);
+
+  const toggleAdShield = () => {
+    setAdShield(prev => {
+      const next = !prev;
+      if (typeof window !== 'undefined') {
+        try {
+          localStorage.setItem('streamverse_adshield', String(next));
+        } catch {}
+      }
+      setShowShieldToast(true);
+      setTimeout(() => setShowShieldToast(false), 4000);
+      return next;
+    });
+  };
 
   // Window-level Anti-Popup Shield: Intercepts and blocks any rogue external ad popup attempts
   useEffect(() => {
@@ -508,10 +535,38 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
 
         {/* Right: Audio Selection & Anti-Popup Shield Badge */}
         <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-1.5 sm:pt-0 border-t sm:border-t-0 border-white/5">
-          <div className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-semibold text-[11px] shadow-sm">
-            <ShieldCheck className="w-3.5 h-3.5" />
-            <span>Ad &amp; Popup Shield Active</span>
-          </div>
+          {/* Anti-Popup AdShield Toggle Button */}
+          <button
+            onClick={toggleAdShield}
+            title={
+              adShield
+                ? 'AdShield Active: Sandbox blocks stream hosts from opening rogue pop-up tabs. Click to toggle.'
+                : 'AdShield Inactive: Click to re-enable Anti-Popup protection.'
+            }
+            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-[11px] border transition-all cursor-pointer ${
+              adShield
+                ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 shadow-sm shadow-emerald-500/10'
+                : 'bg-amber-500/15 border-amber-500/35 text-amber-300 hover:bg-amber-500/25'
+            }`}
+          >
+            {adShield ? (
+              <>
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
+                <span>Pop-ups Blocked</span>
+                <span className="px-1 py-0.2 rounded bg-emerald-500/20 text-[9px] uppercase font-extrabold text-emerald-300">
+                  ON
+                </span>
+              </>
+            ) : (
+              <>
+                <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
+                <span>Shield OFF</span>
+                <span className="px-1 py-0.2 rounded bg-amber-500/20 text-[9px] uppercase font-extrabold text-amber-300">
+                  Allow
+                </span>
+              </>
+            )}
+          </button>
           {isIndian ? (
             media.hindi_youtube_id ? (
               /* Official Full Hindi Dubbed Stream */
@@ -676,13 +731,18 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
           </div>
         )}
 
-        {/* Live Stream Iframe - Mounts once pre-roll ad completes to prevent handshake timeout & audio leaks */}
+        {/* Live Stream Iframe - Mounts once pre-roll ad completes with Anti-Popup Sandbox Shield */}
         {adPhase !== 'preroll' ? (
           <iframe
-            key={`${iframeKey}-${activeServer}-${audioMode}`}
+            key={`${iframeKey}-${activeServer}-${audioMode}-${adShield ? 'shield-on' : 'shield-off'}`}
             src={embedUrls[activeServer]}
             title={media.title}
             className="w-full h-full border-0"
+            sandbox={
+              adShield
+                ? 'allow-scripts allow-same-origin allow-forms allow-presentation'
+                : undefined
+            }
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
             allowFullScreen
           />
@@ -693,6 +753,30 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
           </div>
         )}
       </div>
+
+      {/* AdShield Status Toast Notification */}
+      {showShieldToast && (
+        <div className="p-3 rounded-2xl bg-neutral-900 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between gap-2 shadow-xl animate-in fade-in duration-200">
+          <div className="flex items-center gap-2">
+            {adShield ? (
+              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+            ) : (
+              <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
+            )}
+            <span>
+              {adShield
+                ? '🛡️ Anti-Popup Protection is ACTIVE. Third-party stream host pop-ups and new tabs are blocked!'
+                : '⚠️ Anti-Popup Shield is OFF. External pop-up tabs may open when interacting with the video stream.'}
+            </span>
+          </div>
+          <button
+            onClick={() => setShowShieldToast(false)}
+            className="p-1 rounded-lg text-neutral-400 hover:text-white"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
 
       {/* Continue Watching & Live Progress Tracker Bar (Only for signed-in users) */}
       {currentUser && (

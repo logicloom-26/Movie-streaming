@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Film, Tv, Flame, Clapperboard, Bookmark, Search, Play, Sparkles, Menu, X,
-  User as UserIcon, LogOut, History, ChevronDown, MessageSquarePlus, Crown
+  User as UserIcon, LogOut, History, ChevronDown, MessageSquarePlus, Crown, Smartphone, Download
 } from 'lucide-react';
 import { getWatchlist, getWatchHistory } from '@/lib/storage';
 import { getCurrentUser, logoutUser, getInitials } from '@/lib/auth';
@@ -13,6 +13,7 @@ import { User } from '@/types';
 import AuthModal from './AuthModal';
 import SuggestionModal from './SuggestionModal';
 import GuestAuthPrompt from './GuestAuthPrompt';
+import InstallAppModal from './InstallAppModal';
 
 export default function Navbar() {
   const pathname = usePathname();
@@ -29,6 +30,7 @@ export default function Navbar() {
   const [authModalOpen, setAuthModalOpen] = useState(false);
   const [authModalMode, setAuthModalMode] = useState<'signin' | 'signup'>('signin');
   const [suggestionModalOpen, setSuggestionModalOpen] = useState(false);
+  const [installModalOpen, setInstallModalOpen] = useState(false);
   const [profileDropdownOpen, setProfileDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -210,6 +212,16 @@ export default function Navbar() {
             >
               <MessageSquarePlus className="w-4 h-4 text-red-500" />
               <span className="hidden sm:inline">Request</span>
+            </button>
+
+            {/* Download App Button */}
+            <button
+              onClick={() => setInstallModalOpen(true)}
+              className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-emerald-500/30 text-xs font-semibold text-neutral-200 hover:text-white transition-all cursor-pointer shadow-sm"
+              title="Download StreamVerse App"
+            >
+              <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
+              <span>Get App</span>
             </button>
 
             {/* User Profile / Sign In Button */}
@@ -481,6 +493,33 @@ export default function Navbar() {
               </nav>
             </div>
 
+            {/* Install App Button in Mobile Drawer */}
+            <button
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setInstallModalOpen(true);
+              }}
+              className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-gradient-to-r from-red-950/40 via-neutral-900 to-neutral-900 border border-emerald-500/35 text-white cursor-pointer shadow-lg"
+            >
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
+                  <Smartphone className="w-4 h-4" />
+                </div>
+                <div className="text-left">
+                  <p className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <span>Download StreamVerse App</span>
+                    <span className="px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-400 text-[9px] uppercase font-extrabold">
+                      Clean
+                    </span>
+                  </p>
+                  <p className="text-[10px] text-neutral-400">
+                    Fullscreen, faster &amp; popup-protected
+                  </p>
+                </div>
+              </div>
+              <Download className="w-4 h-4 text-emerald-400 shrink-0" />
+            </button>
+
             {/* Quick Request Movie Button */}
             <button
               onClick={() => {
@@ -495,6 +534,12 @@ export default function Navbar() {
           </div>
         </div>
       )}
+
+      {/* Install App Modal */}
+      <InstallAppModal
+        isOpen={installModalOpen}
+        onClose={() => setInstallModalOpen(false)}
+      />
 
       {/* Guest Auth Prompt Modal (Prompts unauthenticated visitors to save their watching data) */}
       <GuestAuthPrompt onOpenAuth={handleOpenAuth} />
