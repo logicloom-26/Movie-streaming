@@ -2,14 +2,13 @@
 
 import React, { useEffect, useRef, useState } from 'react';
 import {
-  Server, ShieldCheck, ShieldAlert, Timer, RefreshCw, Mic, Sparkles, CheckCircle2, Film,
-  Settings, Check, X, Subtitles, Info, History, Play, RotateCcw, Clock, CloudCheck, Smartphone
+  Server, ShieldCheck, Timer, RefreshCw, Mic, Sparkles, CheckCircle2, Film,
+  Settings, Check, X, Subtitles, Info, History, Play, RotateCcw, Clock, CloudCheck
 } from 'lucide-react';
 import { MediaItem, Episode, User } from '@/types';
 import { saveWatchProgress, getMediaProgress } from '@/lib/storage';
 import { getCurrentUser } from '@/lib/auth';
 import AdGate from './AdGate';
-import InstallAppModal from './InstallAppModal';
 
 interface VideoPlayerProps {
   media: MediaItem;
@@ -61,39 +60,11 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
   });
   const [iframeKey, setIframeKey] = useState(0);
 
-  // Anti-Redirect Tab Protection: Intercepts rogue window.open and top-navigation hijack attempts
-  const [antiRedirect, setAntiRedirect] = useState<boolean>(true);
-  const [showShieldToast, setShowShieldToast] = useState<boolean>(false);
-  const [isInstallModalOpen, setIsInstallModalOpen] = useState<boolean>(false);
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('streamverse_antiredirect');
-      if (saved !== null) {
-        setAntiRedirect(saved === 'true');
-      }
-    }
-  }, []);
-
-  const toggleAntiRedirect = () => {
-    setAntiRedirect(prev => {
-      const next = !prev;
-      if (typeof window !== 'undefined') {
-        try {
-          localStorage.setItem('streamverse_antiredirect', String(next));
-        } catch {}
-      }
-      setShowShieldToast(true);
-      setTimeout(() => setShowShieldToast(false), 4000);
-      return next;
-    });
-  };
-
   // Ad Gate Phase: 'preroll' -> 'playing' -> 'midroll' -> 'playing'
   const [adPhase, setAdPhase] = useState<AdPhase>('preroll');
   const [midrollNotice, setMidrollNotice] = useState(false);
 
-  // Top-level Tab Hijack & Rogue Window Shield: Prevents ad networks from redirecting the user's tab away
+  // Top-level Tab Hijack & Rogue Window Shield: Silently prevents ad networks from redirecting the user's tab away
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const originalOpen = window.open;
@@ -113,7 +84,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
 
     // If an external ad tries to redirect the main window (top-navigation hijack)
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-      if (antiRedirect && adPhase === 'playing') {
+      if (adPhase === 'playing') {
         e.preventDefault();
         return (e.returnValue = 'Leave StreamVerse?');
       }
@@ -125,7 +96,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
       window.open = originalOpen;
       window.removeEventListener('beforeunload', handleBeforeUnload);
     };
-  }, [antiRedirect, adPhase]);
+  }, [adPhase]);
 
   // Parse duration in seconds
   const parseDurationSec = (str?: string, isMovie = true): number => {
@@ -545,53 +516,8 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
           </div>
         </div>
 
-        {/* Right: Audio Selection & Anti-Redirect Shield + App Mode */}
+        {/* Right: Audio Selection & Player Settings */}
         <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-1.5 sm:pt-0 border-t sm:border-t-0 border-white/5">
-          {/* Install App for 100% Ad-Free button */}
-          <button
-            onClick={() => setIsInstallModalOpen(true)}
-            title="Install StreamVerse App on your device for a 100% pop-up free experience"
-            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-[11px] bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-300 transition-all cursor-pointer shadow-sm"
-          >
-            <Smartphone className="w-3.5 h-3.5 text-red-400" />
-            <span>App Mode</span>
-            <span className="px-1 py-0.2 rounded bg-red-500/30 text-[9px] uppercase font-extrabold text-red-200">
-              0 Ads
-            </span>
-          </button>
-
-          {/* Anti-Redirect Tab Shield Toggle Button */}
-          <button
-            onClick={toggleAntiRedirect}
-            title={
-              antiRedirect
-                ? 'Anti-Redirect Active: Tab hijack protection is ON. External redirects away from StreamVerse are blocked.'
-                : 'Anti-Redirect Inactive: Click to re-enable.'
-            }
-            className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-[11px] border transition-all cursor-pointer ${
-              antiRedirect
-                ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 shadow-sm shadow-emerald-500/10'
-                : 'bg-amber-500/15 border-amber-500/35 text-amber-300 hover:bg-amber-500/25'
-            }`}
-          >
-            {antiRedirect ? (
-              <>
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Tab Shield</span>
-                <span className="px-1 py-0.2 rounded bg-emerald-500/20 text-[9px] uppercase font-extrabold text-emerald-300">
-                  ON
-                </span>
-              </>
-            ) : (
-              <>
-                <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
-                <span>Tab Shield</span>
-                <span className="px-1 py-0.2 rounded bg-amber-500/20 text-[9px] uppercase font-extrabold text-amber-300">
-                  OFF
-                </span>
-              </>
-            )}
-          </button>
           {isIndian ? (
             media.hindi_youtube_id ? (
               /* Official Full Hindi Dubbed Stream */
@@ -774,30 +700,6 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
         )}
       </div>
 
-      {/* Tab Shield Status Toast Notification */}
-      {showShieldToast && (
-        <div className="p-3 rounded-2xl bg-neutral-900 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between gap-2 shadow-xl animate-in fade-in duration-200">
-          <div className="flex items-center gap-2">
-            {antiRedirect ? (
-              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
-            ) : (
-              <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
-            )}
-            <span>
-              {antiRedirect
-                ? '🛡️ Tab Hijack Shield is ACTIVE. StreamVerse protects your current tab from rogue redirects!'
-                : '⚠️ Tab Shield is OFF.'}
-            </span>
-          </div>
-          <button
-            onClick={() => setShowShieldToast(false)}
-            className="p-1 rounded-lg text-neutral-400 hover:text-white"
-          >
-            <X className="w-3.5 h-3.5" />
-          </button>
-        </div>
-      )}
-
       {/* Continue Watching & Live Progress Tracker Bar (Only for signed-in users) */}
       {currentUser && (
         <div className="p-3.5 rounded-2xl bg-neutral-900/90 border border-white/10 shadow-lg space-y-2.5">
@@ -922,13 +824,6 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                   : `⚡ Server: ${activeServer.toUpperCase()} • Clean Stream • Subtitles customizable via [CC]`}
           </span>
         </span>
-        <button
-          onClick={() => setIsInstallModalOpen(true)}
-          className="text-[11px] text-red-400 hover:text-red-300 flex items-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 px-2.5 py-1 rounded-xl border border-red-500/20 transition-all cursor-pointer shadow-sm"
-        >
-          <Smartphone className="w-3.5 h-3.5 text-red-400" />
-          <span>📱 Install App for 100% Popup-Free Viewing</span>
-        </button>
       </div>
 
       {/* Helpful Audio Notice for South Indian Cinema */}
@@ -1092,12 +987,6 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
           </div>
         </div>
       )}
-
-      {/* Install App Modal */}
-      <InstallAppModal
-        isOpen={isInstallModalOpen}
-        onClose={() => setIsInstallModalOpen(false)}
-      />
     </div>
   );
 }
