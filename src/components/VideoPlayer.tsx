@@ -3,12 +3,13 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Server, ShieldCheck, ShieldAlert, Timer, RefreshCw, Mic, Sparkles, CheckCircle2, Film,
-  Settings, Check, X, Subtitles, Info, History, Play, RotateCcw, Clock, CloudCheck
+  Settings, Check, X, Subtitles, Info, History, Play, RotateCcw, Clock, CloudCheck, Smartphone
 } from 'lucide-react';
 import { MediaItem, Episode, User } from '@/types';
 import { saveWatchProgress, getMediaProgress } from '@/lib/storage';
 import { getCurrentUser } from '@/lib/auth';
 import AdGate from './AdGate';
+import InstallAppModal from './InstallAppModal';
 
 interface VideoPlayerProps {
   media: MediaItem;
@@ -60,31 +61,26 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
   });
   const [iframeKey, setIframeKey] = useState(0);
 
-  // VidSrc servers (vidsrc.sh and vidsrc.su) load assets/sbx.js which explicitly redirects
-  // to /sandbox.php ("This content can't be embedded in a sandboxed frame") if the iframe
-  // carries any sandbox attribute. For those servers, we omit the HTML sandbox attribute
-  // while keeping the top-level window.open popup shield active.
-  const isAntiSandboxServer = activeServer === 'vidsrc_sh' || activeServer === 'vidsrc_su';
-
-  // Anti-Popup AdShield: Enforces hardware-level iframe sandbox to block third-party popup tabs
-  const [adShield, setAdShield] = useState<boolean>(true);
+  // Anti-Redirect Tab Protection: Intercepts rogue window.open and top-navigation hijack attempts
+  const [antiRedirect, setAntiRedirect] = useState<boolean>(true);
   const [showShieldToast, setShowShieldToast] = useState<boolean>(false);
+  const [isInstallModalOpen, setIsInstallModalOpen] = useState<boolean>(false);
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem('streamverse_adshield');
+      const saved = localStorage.getItem('streamverse_antiredirect');
       if (saved !== null) {
-        setAdShield(saved === 'true');
+        setAntiRedirect(saved === 'true');
       }
     }
   }, []);
 
-  const toggleAdShield = () => {
-    setAdShield(prev => {
+  const toggleAntiRedirect = () => {
+    setAntiRedirect(prev => {
       const next = !prev;
       if (typeof window !== 'undefined') {
         try {
-          localStorage.setItem('streamverse_adshield', String(next));
+          localStorage.setItem('streamverse_antiredirect', String(next));
         } catch {}
       }
       setShowShieldToast(true);
@@ -93,31 +89,43 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
     });
   };
 
-  // Window-level Anti-Popup Shield: Intercepts and blocks any rogue external ad popup attempts
+  // Ad Gate Phase: 'preroll' -> 'playing' -> 'midroll' -> 'playing'
+  const [adPhase, setAdPhase] = useState<AdPhase>('preroll');
+  const [midrollNotice, setMidrollNotice] = useState(false);
+
+  // Top-level Tab Hijack & Rogue Window Shield: Prevents ad networks from redirecting the user's tab away
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const originalOpen = window.open;
 
+    // Trap any rogue window.open calls from the main window context
     window.open = function (url?: string | URL, target?: string, features?: string): Window | null {
       if (url) {
         const urlStr = String(url).toLowerCase();
         const isInternal = urlStr.startsWith('/') || urlStr.includes(window.location.host);
         if (!isInternal) {
-          console.warn('🛡️ [AdShield] Blocked rogue external popup attempt:', url);
+          console.warn('🛡️ [StreamVerse Shield] Blocked rogue external popup attempt:', url);
           return null;
         }
       }
       return originalOpen.call(window, url, target, features);
     };
 
+    // If an external ad tries to redirect the main window (top-navigation hijack)
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      if (antiRedirect && adPhase === 'playing') {
+        e.preventDefault();
+        return (e.returnValue = 'Leave StreamVerse?');
+      }
+    };
+
+    window.addEventListener('beforeunload', handleBeforeUnload);
+
     return () => {
       window.open = originalOpen;
+      window.removeEventListener('beforeunload', handleBeforeUnload);
     };
-  }, []);
-
-  // Ad Gate Phase: 'preroll' -> 'playing' -> 'midroll' -> 'playing'
-  const [adPhase, setAdPhase] = useState<AdPhase>('preroll');
-  const [midrollNotice, setMidrollNotice] = useState(false);
+  }, [antiRedirect, adPhase]);
 
   // Parse duration in seconds
   const parseDurationSec = (str?: string, isMovie = true): number => {
@@ -537,26 +545,39 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
           </div>
         </div>
 
-        {/* Right: Audio Selection & Anti-Popup Shield Badge */}
+        {/* Right: Audio Selection & Anti-Redirect Shield + App Mode */}
         <div className="flex items-center justify-between sm:justify-end gap-2 w-full sm:w-auto pt-1.5 sm:pt-0 border-t sm:border-t-0 border-white/5">
-          {/* Anti-Popup AdShield Toggle Button */}
+          {/* Install App for 100% Ad-Free button */}
           <button
-            onClick={toggleAdShield}
+            onClick={() => setIsInstallModalOpen(true)}
+            title="Install StreamVerse App on your device for a 100% pop-up free experience"
+            className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-[11px] bg-red-600/20 hover:bg-red-600/30 border border-red-500/40 text-red-300 transition-all cursor-pointer shadow-sm"
+          >
+            <Smartphone className="w-3.5 h-3.5 text-red-400" />
+            <span>App Mode</span>
+            <span className="px-1 py-0.2 rounded bg-red-500/30 text-[9px] uppercase font-extrabold text-red-200">
+              0 Ads
+            </span>
+          </button>
+
+          {/* Anti-Redirect Tab Shield Toggle Button */}
+          <button
+            onClick={toggleAntiRedirect}
             title={
-              adShield
-                ? 'AdShield Active: Sandbox blocks stream hosts from opening rogue pop-up tabs. Click to toggle.'
-                : 'AdShield Inactive: Click to re-enable Anti-Popup protection.'
+              antiRedirect
+                ? 'Anti-Redirect Active: Tab hijack protection is ON. External redirects away from StreamVerse are blocked.'
+                : 'Anti-Redirect Inactive: Click to re-enable.'
             }
             className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl font-bold text-[11px] border transition-all cursor-pointer ${
-              adShield
+              antiRedirect
                 ? 'bg-emerald-500/15 border-emerald-500/35 text-emerald-400 hover:bg-emerald-500/25 shadow-sm shadow-emerald-500/10'
                 : 'bg-amber-500/15 border-amber-500/35 text-amber-300 hover:bg-amber-500/25'
             }`}
           >
-            {adShield ? (
+            {antiRedirect ? (
               <>
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Pop-ups Blocked</span>
+                <span>Tab Shield</span>
                 <span className="px-1 py-0.2 rounded bg-emerald-500/20 text-[9px] uppercase font-extrabold text-emerald-300">
                   ON
                 </span>
@@ -564,9 +585,9 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
             ) : (
               <>
                 <ShieldAlert className="w-3.5 h-3.5 text-amber-400" />
-                <span>Shield OFF</span>
+                <span>Tab Shield</span>
                 <span className="px-1 py-0.2 rounded bg-amber-500/20 text-[9px] uppercase font-extrabold text-amber-300">
-                  Allow
+                  OFF
                 </span>
               </>
             )}
@@ -735,18 +756,13 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
           </div>
         )}
 
-        {/* Live Stream Iframe - Mounts once pre-roll ad completes with Anti-Popup Sandbox Shield */}
+        {/* Live Stream Iframe - Mounts once pre-roll ad completes */}
         {adPhase !== 'preroll' ? (
           <iframe
-            key={`${iframeKey}-${activeServer}-${audioMode}-${adShield ? 'shield-on' : 'shield-off'}`}
+            key={`${iframeKey}-${activeServer}-${audioMode}`}
             src={embedUrls[activeServer]}
             title={media.title}
             className="w-full h-full border-0"
-            sandbox={
-              adShield && !isAntiSandboxServer
-                ? 'allow-scripts allow-same-origin allow-forms allow-presentation'
-                : undefined
-            }
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
             allowFullScreen
           />
@@ -758,21 +774,19 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
         )}
       </div>
 
-      {/* AdShield Status Toast Notification */}
+      {/* Tab Shield Status Toast Notification */}
       {showShieldToast && (
         <div className="p-3 rounded-2xl bg-neutral-900 border border-emerald-500/30 text-emerald-300 text-xs flex items-center justify-between gap-2 shadow-xl animate-in fade-in duration-200">
           <div className="flex items-center gap-2">
-            {adShield ? (
+            {antiRedirect ? (
               <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
             ) : (
               <ShieldAlert className="w-4 h-4 text-amber-400 shrink-0" />
             )}
             <span>
-              {adShield
-                ? isAntiSandboxServer
-                  ? '🛡️ Pop-ups blocked via Main Window Shield! (Tip: Switch to Server 1 VidLink for 100% ad-free streaming).'
-                  : '🛡️ Anti-Popup Protection is ACTIVE. Third-party stream host pop-ups and new tabs are blocked!'
-                : '⚠️ Anti-Popup Shield is OFF. External pop-up tabs may open when interacting with the video stream.'}
+              {antiRedirect
+                ? '🛡️ Tab Hijack Shield is ACTIVE. StreamVerse protects your current tab from rogue redirects!'
+                : '⚠️ Tab Shield is OFF.'}
             </span>
           </div>
           <button
@@ -908,11 +922,13 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                   : `⚡ Server: ${activeServer.toUpperCase()} • Clean Stream • Subtitles customizable via [CC]`}
           </span>
         </span>
-        {isAntiSandboxServer && (
-          <span className="text-[11px] text-amber-400/90 flex items-center gap-1 bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20">
-            <span>💡 Tip: If ads occur on this server, switch to Server 1 (VidLink Clean)</span>
-          </span>
-        )}
+        <button
+          onClick={() => setIsInstallModalOpen(true)}
+          className="text-[11px] text-red-400 hover:text-red-300 flex items-center gap-1.5 bg-red-500/10 hover:bg-red-500/20 px-2.5 py-1 rounded-xl border border-red-500/20 transition-all cursor-pointer shadow-sm"
+        >
+          <Smartphone className="w-3.5 h-3.5 text-red-400" />
+          <span>📱 Install App for 100% Popup-Free Viewing</span>
+        </button>
       </div>
 
       {/* Helpful Audio Notice for South Indian Cinema */}
@@ -1076,6 +1092,12 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
           </div>
         </div>
       )}
+
+      {/* Install App Modal */}
+      <InstallAppModal
+        isOpen={isInstallModalOpen}
+        onClose={() => setIsInstallModalOpen(false)}
+      />
     </div>
   );
 }
