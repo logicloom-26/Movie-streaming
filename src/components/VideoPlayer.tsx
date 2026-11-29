@@ -52,15 +52,19 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
   // Default server selection:
   // - YouTube if official 4K Hindi stream exists
   // - AutoEmbed HD for Indian/Bollywood (AutoEmbed has full Indian catalog)
-  // - VidLink for Anime (direct Japanese/English dub integration)
-  // - VidSrc Fast HD for Hollywood & Series (ultra-fast, unblocked, 100% reliable)
+  // - VidLink Clean 4K for Hollywood, Anime, Series & Cartoons (cleanest, fast, 0 rogue pop-ups)
   const [activeServer, setActiveServer] = useState<ServerType>(() => {
     if (media.hindi_youtube_id) return 'youtube';
     if (isIndian) return 'autoembed';
-    if (isAnime) return 'vidlink';
-    return 'vidsrc_sh';
+    return 'vidlink';
   });
   const [iframeKey, setIframeKey] = useState(0);
+
+  // VidSrc servers (vidsrc.sh and vidsrc.su) load assets/sbx.js which explicitly redirects
+  // to /sandbox.php ("This content can't be embedded in a sandboxed frame") if the iframe
+  // carries any sandbox attribute. For those servers, we omit the HTML sandbox attribute
+  // while keeping the top-level window.open popup shield active.
+  const isAntiSandboxServer = activeServer === 'vidsrc_sh' || activeServer === 'vidsrc_su';
 
   // Anti-Popup AdShield: Enforces hardware-level iframe sandbox to block third-party popup tabs
   const [adShield, setAdShield] = useState<boolean>(true);
@@ -218,7 +222,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
   // Reset to optimal server & audio when media changes
   useEffect(() => {
     setActiveServer(
-      media.hindi_youtube_id ? 'youtube' : isIndian ? 'autoembed' : isAnime ? 'vidlink' : 'vidsrc_sh'
+      media.hindi_youtube_id ? 'youtube' : isIndian ? 'autoembed' : 'vidlink'
     );
     setAudioMode('sub');
     setIndianAudioMode('hindi');
@@ -314,14 +318,14 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                   <span>Server 1 (Hindi Full Movie)</span>
                 </button>
                 <button
-                  onClick={() => handleServerChange('vidsrc_sh')}
+                  onClick={() => handleServerChange('vidlink')}
                   className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
-                    activeServer === 'vidsrc_sh'
+                    activeServer === 'vidlink'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 2 (VidSrc Fast HD)
+                  Server 2 (VidLink Clean 4K)
                 </button>
                 <button
                   onClick={() => handleServerChange('autoembed')}
@@ -334,14 +338,14 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                   Server 3 (AutoEmbed)
                 </button>
                 <button
-                  onClick={() => handleServerChange('vidlink')}
+                  onClick={() => handleServerChange('vidsrc_sh')}
                   className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
-                    activeServer === 'vidlink'
+                    activeServer === 'vidsrc_sh'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 4 (VidLink 4K)
+                  Server 4 (VidSrc Fast HD)
                 </button>
                 <button
                   onClick={() => handleServerChange('twoembed')}
@@ -365,7 +369,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                 </button>
               </>
             ) : isIndian ? (
-              /* Bollywood & Indian content: AutoEmbed & VidSrc lead */
+              /* Bollywood & Indian content: AutoEmbed & VidLink lead */
               <>
                 <button
                   onClick={() => handleServerChange('autoembed')}
@@ -379,6 +383,16 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                   <span>Server 1 (AutoEmbed HD)</span>
                 </button>
                 <button
+                  onClick={() => handleServerChange('vidlink')}
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
+                    activeServer === 'vidlink'
+                      ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
+                      : 'bg-white/5 text-neutral-300 hover:bg-white/10'
+                  }`}
+                >
+                  Server 2 (VidLink Clean 4K)
+                </button>
+                <button
                   onClick={() => handleServerChange('vidsrc_sh')}
                   className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'vidsrc_sh'
@@ -386,7 +400,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 2 (VidSrc Fast HD)
+                  Server 3 (VidSrc Fast HD)
                 </button>
                 <button
                   onClick={() => handleServerChange('twoembed')}
@@ -396,7 +410,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 3 (2Embed Multi)
+                  Server 4 (2Embed Multi)
                 </button>
                 <button
                   onClick={() => handleServerChange('vidsrc_su')}
@@ -406,21 +420,11 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 4 (VidSrc SU)
-                </button>
-                <button
-                  onClick={() => handleServerChange('vidlink')}
-                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
-                    activeServer === 'vidlink'
-                      ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
-                      : 'bg-white/5 text-neutral-300 hover:bg-white/10'
-                  }`}
-                >
-                  Server 5 (VidLink HD)
+                  Server 5 (VidSrc SU)
                 </button>
               </>
             ) : isAnime ? (
-              /* Anime: VidLink leads for sub/dub tracks with VidSrc backup */
+              /* Anime: VidLink leads for sub/dub tracks with AutoEmbed backup */
               <>
                 <button
                   onClick={() => handleServerChange('vidlink')}
@@ -434,16 +438,6 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                   <span>Server 1 (VidLink Anime HD)</span>
                 </button>
                 <button
-                  onClick={() => handleServerChange('vidsrc_sh')}
-                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
-                    activeServer === 'vidsrc_sh'
-                      ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
-                      : 'bg-white/5 text-neutral-300 hover:bg-white/10'
-                  }`}
-                >
-                  Server 2 (VidSrc Fast HD)
-                </button>
-                <button
                   onClick={() => handleServerChange('autoembed')}
                   className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'autoembed'
@@ -451,7 +445,17 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 3 (AutoEmbed)
+                  Server 2 (AutoEmbed HD)
+                </button>
+                <button
+                  onClick={() => handleServerChange('vidsrc_sh')}
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
+                    activeServer === 'vidsrc_sh'
+                      ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
+                      : 'bg-white/5 text-neutral-300 hover:bg-white/10'
+                  }`}
+                >
+                  Server 3 (VidSrc Fast HD)
                 </button>
                 <button
                   onClick={() => handleServerChange('twoembed')}
@@ -475,28 +479,18 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                 </button>
               </>
             ) : (
-              /* Hollywood & Series & Cartoons: VidSrc leads with ultra-reliable high-speed stream */
+              /* Hollywood & Series & Cartoons: VidLink leads with clean 4K/1080p, AutoEmbed 2nd, VidSrc 3rd */
               <>
                 <button
-                  onClick={() => handleServerChange('vidsrc_sh')}
-                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${
-                    activeServer === 'vidsrc_sh'
-                      ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
-                      : 'bg-white/5 text-neutral-300 hover:bg-white/10'
-                  }`}
-                >
-                  <span>⚡</span>
-                  <span>Server 1 (VidSrc Fast HD)</span>
-                </button>
-                <button
                   onClick={() => handleServerChange('vidlink')}
-                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${
                     activeServer === 'vidlink'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 2 (VidLink Clean 4K)
+                  <span>⚡</span>
+                  <span>Server 1 (VidLink Clean 4K)</span>
                 </button>
                 <button
                   onClick={() => handleServerChange('autoembed')}
@@ -506,7 +500,17 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 3 (AutoEmbed HD)
+                  Server 2 (AutoEmbed HD)
+                </button>
+                <button
+                  onClick={() => handleServerChange('vidsrc_sh')}
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
+                    activeServer === 'vidsrc_sh'
+                      ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
+                      : 'bg-white/5 text-neutral-300 hover:bg-white/10'
+                  }`}
+                >
+                  Server 3 (VidSrc Fast HD)
                 </button>
                 <button
                   onClick={() => handleServerChange('twoembed')}
@@ -739,7 +743,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
             title={media.title}
             className="w-full h-full border-0"
             sandbox={
-              adShield
+              adShield && !isAntiSandboxServer
                 ? 'allow-scripts allow-same-origin allow-forms allow-presentation'
                 : undefined
             }
@@ -765,7 +769,9 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
             )}
             <span>
               {adShield
-                ? '🛡️ Anti-Popup Protection is ACTIVE. Third-party stream host pop-ups and new tabs are blocked!'
+                ? isAntiSandboxServer
+                  ? '🛡️ Pop-ups blocked via Main Window Shield! (Tip: Switch to Server 1 VidLink for 100% ad-free streaming).'
+                  : '🛡️ Anti-Popup Protection is ACTIVE. Third-party stream host pop-ups and new tabs are blocked!'
                 : '⚠️ Anti-Popup Shield is OFF. External pop-up tabs may open when interacting with the video stream.'}
             </span>
           </div>
@@ -832,14 +838,14 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
         </div>
         <div className="grid grid-cols-2 min-[480px]:grid-cols-5 sm:flex sm:flex-wrap items-center gap-1.5">
           <button
-            onClick={() => handleServerChange('vidsrc_sh')}
+            onClick={() => handleServerChange('vidlink')}
             className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all text-center ${
-              activeServer === 'vidsrc_sh'
+              activeServer === 'vidlink'
                 ? 'bg-red-600 text-white shadow-md shadow-red-600/30'
                 : 'bg-white/5 text-neutral-300 hover:bg-white/10'
             }`}
           >
-            ⚡ VidSrc HD
+            ✨ VidLink 4K
           </button>
           <button
             onClick={() => handleServerChange('autoembed')}
@@ -852,14 +858,14 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
             🎬 AutoEmbed
           </button>
           <button
-            onClick={() => handleServerChange('vidlink')}
+            onClick={() => handleServerChange('vidsrc_sh')}
             className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all text-center ${
-              activeServer === 'vidlink'
+              activeServer === 'vidsrc_sh'
                 ? 'bg-red-600 text-white shadow-md shadow-red-600/30'
                 : 'bg-white/5 text-neutral-300 hover:bg-white/10'
             }`}
           >
-            ✨ VidLink 4K
+            ⚡ VidSrc HD
           </button>
           <button
             onClick={() => handleServerChange('twoembed')}
@@ -899,9 +905,14 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                   ? hasAnimeDubAvailable
                     ? `Anime Mode: ${audioMode === 'sub' ? '⛩️ Japanese SUB' : '🎙️ English DUB'} active on Server: ${activeServer.toUpperCase()}`
                     : `⚡ Server: ${activeServer.toUpperCase()} • Japanese Audio with English Subtitles • Custom subtitles via [CC]`
-                  : `⚡ Server: ${activeServer.toUpperCase()} • Original Audio • Subtitles customizable via [CC]`}
+                  : `⚡ Server: ${activeServer.toUpperCase()} • Clean Stream • Subtitles customizable via [CC]`}
           </span>
         </span>
+        {isAntiSandboxServer && (
+          <span className="text-[11px] text-amber-400/90 flex items-center gap-1 bg-amber-500/10 px-2 py-0.5 rounded-lg border border-amber-500/20">
+            <span>💡 Tip: If ads occur on this server, switch to Server 1 (VidLink Clean)</span>
+          </span>
+        )}
       </div>
 
       {/* Helpful Audio Notice for South Indian Cinema */}
