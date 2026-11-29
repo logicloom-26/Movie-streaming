@@ -14,6 +14,7 @@ export default function AdProvider({ children }: { children: React.ReactNode }) 
         <Script
           src={socialBarUrl}
           strategy="lazyOnload"
+          data-cfasync="false"
         />
       )}
       {monetagScriptUrl && (

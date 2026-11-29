@@ -40,7 +40,7 @@ export const ADS_CONFIG: AdConfig = {
     banner728x90Src: process.env.NEXT_PUBLIC_ADSTERRA_728x90_SRC || 'https://bancadeltempoidea.org/22/2262ae105b4d2583edd8cdc8ad4d6e0a',
     banner300x250Key: process.env.NEXT_PUBLIC_ADSTERRA_300x250_KEY || '5787fe30bf0686971896d9674e40e86f',
     banner300x250Src: process.env.NEXT_PUBLIC_ADSTERRA_300x250_SRC || 'https://bancadeltempoidea.org/22/5787fe30bf0686971896d9674e40e86f',
-    socialBarScriptUrl: process.env.NEXT_PUBLIC_ADSTERRA_SOCIAL_BAR || '',
+    socialBarScriptUrl: process.env.NEXT_PUBLIC_ADSTERRA_SOCIAL_BAR || 'https://bancadeltempoidea.org/14/093e78f5b8bbbc1681f2da55769796da',
   },
   monetag: {
     zoneTagScriptUrl: process.env.NEXT_PUBLIC_MONETAG_SCRIPT || '',
