@@ -1,4 +1,5 @@
 import { MediaItem, Episode } from '@/types';
+import { fetchSeriesEpisodesFromAPI } from './seriesEpisodes';
 
 const TMDB_BASE_URL = 'https://api.themoviedb.org/3';
 const TMDB_API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY || '';
@@ -1441,7 +1442,23 @@ export async function getIndianContent(): Promise<MediaItem[]> {
 
 export async function getMediaById(id: string): Promise<MediaItem | null> {
   const found = CURATED_CATALOG.find(item => String(item.id) === id);
-  if (found) return found;
+  if (found) {
+    if (found.type !== 'movie') {
+      try {
+        const fullEpisodes = await fetchSeriesEpisodesFromAPI(found);
+        if (fullEpisodes && fullEpisodes.length > 0) {
+          return {
+            ...found,
+            episodes: fullEpisodes,
+            episodes_count: fullEpisodes.length,
+          };
+        }
+      } catch (err) {
+        console.warn('Failed to load full series episodes:', err);
+      }
+    }
+    return found;
+  }
 
   if (id.startsWith('anime-')) {
     const malId = id.replace('anime-', '');

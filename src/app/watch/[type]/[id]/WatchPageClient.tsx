@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Star, Check, Plus, Film, ChevronLeft } from 'lucide-react';
 import { MediaItem, Episode } from '@/types';
@@ -9,44 +9,78 @@ import EpisodeSelector from '@/components/EpisodeSelector';
 import MediaCard from '@/components/MediaCard';
 import AdBanner from '@/components/AdBanner';
 import { addToWatchlist, removeFromWatchlist, isInWatchlist } from '@/lib/storage';
+import { generateSeasonEpisodes } from '@/lib/seriesEpisodes';
 
 interface WatchPageClientProps {
   media: MediaItem;
   related: MediaItem[];
+  initialSeasonNumber?: number;
   initialEpisodeNumber?: number;
 }
 
 export default function WatchPageClient({
   media,
   related,
+  initialSeasonNumber = 1,
   initialEpisodeNumber = 1,
 }: WatchPageClientProps) {
   const isSeries = media.type !== 'movie';
-  const episodes = (media.episodes && media.episodes.length > 0)
-    ? media.episodes
-    : isSeries
-      ? Array.from({ length: 12 }, (_, i) => ({
-          id: `${media.id}-s1-ep-${i + 1}`,
-          episode_number: i + 1,
-          season_number: 1,
-          title: `Episode ${i + 1}`,
-          duration: '45m',
-          overview: `${media.title} - Episode ${i + 1}`,
-        }))
-      : [];
+  const [episodes, setEpisodes] = useState<Episode[]>(() => {
+    if (media.episodes && media.episodes.length > 0) return media.episodes;
+    if (isSeries) return generateSeasonEpisodes(media, initialSeasonNumber);
+    return [];
+  });
+
+  // Client-side fetch full season episodes if not already populated for all seasons
+  useEffect(() => {
+    if (isSeries) {
+      fetch(`/api/episodes?id=${encodeURIComponent(media.id)}`)
+        .then(res => res.json())
+        .then(data => {
+          if (data.episodes && Array.isArray(data.episodes) && data.episodes.length > 0) {
+            setEpisodes(data.episodes);
+            // Enrich currentEpisode with accurate title, runtime and still_path
+            setCurrentEpisode(prev => {
+              const matched = data.episodes.find(
+                (e: Episode) =>
+                  (e.season_number || 1) === (prev?.season_number || 1) &&
+                  e.episode_number === prev?.episode_number
+              );
+              return matched ? { ...prev, ...matched } : prev;
+            });
+          }
+        })
+        .catch(err => console.warn('Could not fetch series episodes:', err));
+    }
+  }, [media.id, isSeries]);
 
   const defaultEp =
+    episodes.find(
+      e =>
+        (e.season_number || 1) === initialSeasonNumber &&
+        e.episode_number === initialEpisodeNumber
+    ) ||
     episodes.find(e => e.episode_number === initialEpisodeNumber) ||
     episodes[0] || {
-      id: `${media.id}-ep-1`,
-      episode_number: 1,
-      season_number: 1,
-      title: isSeries ? 'Episode 1' : 'Full Movie',
+      id: `${media.id}-s${initialSeasonNumber}-ep-${initialEpisodeNumber}`,
+      episode_number: initialEpisodeNumber,
+      season_number: initialSeasonNumber,
+      title: isSeries ? `Episode ${initialEpisodeNumber}` : 'Full Movie',
       stream_url: media.stream_url,
     };
 
   const [currentEpisode, setCurrentEpisode] = useState<Episode>(defaultEp);
   const [bookmarked, setBookmarked] = useState(() => isInWatchlist(media.id));
+
+  const handleSelectEpisode = (ep: Episode) => {
+    setCurrentEpisode(ep);
+    if (typeof window !== 'undefined' && isSeries) {
+      const url = new URL(window.location.href);
+      url.searchParams.set('season', String(ep.season_number || 1));
+      url.searchParams.set('ep', String(ep.episode_number));
+      window.history.replaceState({}, '', url.toString());
+    }
+  };
 
   const toggleBookmark = () => {
     if (bookmarked) {
@@ -62,7 +96,7 @@ export default function WatchPageClient({
     if (!episodes.length) return;
     const currentIndex = episodes.findIndex(e => e.id === currentEpisode.id);
     if (currentIndex !== -1 && currentIndex < episodes.length - 1) {
-      setCurrentEpisode(episodes[currentIndex + 1]);
+      handleSelectEpisode(episodes[currentIndex + 1]);
     }
   };
 
@@ -122,9 +156,10 @@ export default function WatchPageClient({
       {isSeries && (
         <div className="w-full">
           <EpisodeSelector
+            media={media}
             episodes={episodes}
             currentEpisode={currentEpisode}
-            onSelectEpisode={setCurrentEpisode}
+            onSelectEpisode={handleSelectEpisode}
             totalSeasons={media.seasons_count || 1}
           />
         </div>

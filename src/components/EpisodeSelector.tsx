@@ -1,10 +1,12 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Play, CheckCircle } from 'lucide-react';
-import { Episode } from '@/types';
+import { Play } from 'lucide-react';
+import { Episode, MediaItem } from '@/types';
+import { generateSeasonEpisodes, getSeasonEpisodeCount, getSeriesDefaultDuration } from '@/lib/seriesEpisodes';
 
 interface EpisodeSelectorProps {
+  media?: MediaItem;
   episodes: Episode[];
   currentEpisode: Episode;
   onSelectEpisode: (ep: Episode) => void;
@@ -12,6 +14,7 @@ interface EpisodeSelectorProps {
 }
 
 export default function EpisodeSelector({
+  media,
   episodes,
   currentEpisode,
   onSelectEpisode,
@@ -31,18 +34,21 @@ export default function EpisodeSelector({
     ep => (ep.season_number || 1) === selectedSeason
   );
 
-  // If no static episodes exist for this season, dynamically generate the season's episode list (10-12 episodes)
+  // If no static episodes exist for this season, accurately generate the season's episode list
   const filteredEpisodes: Episode[] =
     existingSeasonEpisodes.length > 0
       ? existingSeasonEpisodes
-      : Array.from({ length: 12 }, (_, i) => ({
-          id: `s${selectedSeason}-ep-${i + 1}`,
-          episode_number: i + 1,
-          season_number: selectedSeason,
-          title: `Episode ${i + 1}`,
-          duration: '45m',
-          overview: `Season ${selectedSeason}, Episode ${i + 1}`,
-        }));
+      : media
+        ? generateSeasonEpisodes(media, selectedSeason)
+        : Array.from({ length: 10 }, (_, i) => ({
+            id: `s${selectedSeason}-ep-${i + 1}`,
+            episode_number: i + 1,
+            season_number: selectedSeason,
+            title: `Episode ${i + 1}`,
+            duration: '45m',
+            overview: `Season ${selectedSeason}, Episode ${i + 1}`,
+            still_path: undefined,
+          }));
 
   return (
     <div className="w-full bg-neutral-900/80 border border-white/10 rounded-2xl p-4 sm:p-5">
@@ -68,14 +74,17 @@ export default function EpisodeSelector({
                 const targetEpisodes = episodes.filter(ep => (ep.season_number || 1) === newSeason);
                 const firstEpOfSeason = targetEpisodes.length > 0
                   ? targetEpisodes[0]
-                  : {
-                      id: `s${newSeason}-ep-1`,
-                      episode_number: 1,
-                      season_number: newSeason,
-                      title: 'Episode 1',
-                      duration: '45m',
-                      overview: `Season ${newSeason}, Episode 1`,
-                    };
+                  : media
+                    ? generateSeasonEpisodes(media, newSeason)[0]
+                    : {
+                        id: `s${newSeason}-ep-1`,
+                        episode_number: 1,
+                        season_number: newSeason,
+                        title: 'Episode 1',
+                        duration: '45m',
+                        overview: `Season ${newSeason}, Episode 1`,
+                        still_path: undefined,
+                      };
                 onSelectEpisode(firstEpOfSeason);
               }}
               className="bg-neutral-800 border border-white/10 text-white rounded-lg px-2.5 py-1 text-xs focus:ring-1 focus:ring-red-500 focus:outline-none cursor-pointer"
@@ -107,16 +116,26 @@ export default function EpisodeSelector({
                   : 'bg-white/5 border-white/5 text-neutral-300 hover:bg-white/10 hover:border-white/10'
               }`}
             >
-              {/* Thumbnail / Number badge */}
+              {/* Thumbnail / Number badge with guaranteed image */}
               <div className="relative w-12 h-12 flex-shrink-0 rounded-lg overflow-hidden bg-neutral-800 flex items-center justify-center font-bold text-xs text-neutral-400">
-                {ep.still_path ? (
-                  <img
-                    src={ep.still_path}
-                    alt={ep.title}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <span>EP {ep.episode_number}</span>
+                <img
+                  src={ep.still_path || media?.backdrop_path || media?.poster_path || 'https://image.tmdb.org/t/p/w500/56v2KjBlU4XaOv9rVYEQypROD7P.jpg'}
+                  alt={ep.title}
+                  className="w-full h-full object-cover"
+                  onError={(e) => {
+                    const target = e.currentTarget;
+                    if (media?.backdrop_path && target.src !== media.backdrop_path) {
+                      target.src = media.backdrop_path;
+                    } else if (media?.poster_path && target.src !== media.poster_path) {
+                      target.src = media.poster_path;
+                    }
+                  }}
+                />
+                {/* Visual badge overlay */}
+                {(!ep.still_path || ep.still_path === media?.backdrop_path || ep.still_path === media?.poster_path) && !isSelected && (
+                  <div className="absolute inset-0 bg-black/45 flex items-center justify-center">
+                    <span className="text-[10px] font-black text-white/90 drop-shadow">EP {ep.episode_number}</span>
+                  </div>
                 )}
                 {isSelected && (
                   <div className="absolute inset-0 bg-red-600/80 flex items-center justify-center">
@@ -132,7 +151,7 @@ export default function EpisodeSelector({
                     EP {ep.episode_number}
                   </span>
                   {ep.duration && (
-                    <span className="text-[10px] text-neutral-500">{ep.duration}</span>
+                    <span className="text-[10px] text-neutral-500 font-medium">{ep.duration}</span>
                   )}
                 </div>
                 <h4 className="text-xs font-semibold truncate text-white mt-0.5">
