@@ -122,16 +122,31 @@ export default function InstallAppModal({ isOpen, onClose }: InstallAppModalProp
             </ol>
           </div>
         ) : (
-          <div className="space-y-3">
-            <button
-              onClick={handleInstallClick}
-              className="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-red-600 via-red-500 to-rose-500 hover:from-red-500 hover:to-rose-400 text-white font-bold text-sm shadow-xl shadow-red-600/30 flex items-center justify-center gap-2 transition-all transform active:scale-[0.98] cursor-pointer"
+          <div className="space-y-2.5">
+            {/* Native Android APK Direct Download - 100% Anti-Popup Shield */}
+            <a
+              href="/StreamVerse.apk"
+              download="StreamVerse.apk"
+              className="w-full py-3 px-4 rounded-2xl bg-gradient-to-r from-red-600 via-red-500 to-rose-500 hover:from-red-500 hover:to-rose-400 text-white font-bold text-sm shadow-xl shadow-red-600/30 flex items-center justify-center gap-2 transition-all transform active:scale-[0.98] cursor-pointer"
             >
               <Download className="w-4 h-4" />
-              <span>Install StreamVerse App Now</span>
+              <span>Download Android APK</span>
+              <span className="ml-1 px-1.5 py-0.5 rounded-md bg-black/30 text-[10px] font-extrabold text-emerald-300">
+                0 ADS SHIELD
+              </span>
+            </a>
+
+            {/* Browser PWA / Web App Install */}
+            <button
+              onClick={handleInstallClick}
+              className="w-full py-2.5 px-4 rounded-xl bg-white/10 hover:bg-white/15 text-neutral-200 font-semibold text-xs border border-white/10 flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            >
+              <Smartphone className="w-3.5 h-3.5" />
+              <span>Install Web App (PWA)</span>
             </button>
-            <p className="text-[11px] text-center text-neutral-500">
-              Works on Android, Windows, Mac, and Chromebook with 0 storage overhead.
+
+            <p className="text-[10px] text-center text-neutral-400 pt-1">
+              Android APK contains our built-in native shield to silently drop iframe popups.
             </p>
           </div>
         )}

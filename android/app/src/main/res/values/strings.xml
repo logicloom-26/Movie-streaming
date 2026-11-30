@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">StreamVerse</string>
+    <string name="title_activity_main">StreamVerse</string>
+    <string name="package_name">app.streamverse.movie</string>
+    <string name="custom_url_scheme">app.streamverse.movie</string>
+</resources>
