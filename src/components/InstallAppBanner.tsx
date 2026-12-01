@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Download, X, Smartphone, Sparkles } from 'lucide-react';
+import { Download, X, Smartphone } from 'lucide-react';
 import InstallAppModal from './InstallAppModal';
+import { isRunningInApp } from '@/lib/appEnv';
 
 export default function InstallAppBanner() {
   const [isVisible, setIsVisible] = useState(false);
@@ -11,13 +12,11 @@ export default function InstallAppBanner() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // Check if in standalone mode
-    const standalone =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
-      document.referrer.includes('android-app://');
-
-    if (standalone) return;
+    // Never show install prompt when already inside the Android APK or installed PWA
+    if (isRunningInApp()) {
+      setIsVisible(false);
+      return;
+    }
 
     // Check if dismissed in last 48 hours
     const dismissedAt = localStorage.getItem('streamverse_install_dismissed');
@@ -26,9 +25,11 @@ export default function InstallAppBanner() {
       if (elapsed < 48 * 60 * 60 * 1000) return;
     }
 
-    // Show after 3 seconds of browsing
+    // Show after 3 seconds of browsing (re-check app environment before showing)
     const timer = setTimeout(() => {
-      setIsVisible(true);
+      if (!isRunningInApp()) {
+        setIsVisible(true);
+      }
     }, 3000);
 
     const handleInstalled = () => {

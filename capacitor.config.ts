@@ -26,6 +26,7 @@ const config: CapacitorConfig = {
     ],
   },
   android: {
+    appendUserAgent: 'StreamVerseApp/1.0',
     allowMixedContent: true,
     captureInput: true,
     webContentsDebuggingEnabled: true,

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { isRunningInApp } from '@/lib/appEnv';
 
 declare global {
   interface Window {
@@ -15,12 +16,8 @@ export default function PWAProvider({ children }: { children: React.ReactNode })
   useEffect(() => {
     if (typeof window === 'undefined') return;
 
-    // Check if running in standalone PWA mode
-    const standaloneCheck =
-      window.matchMedia('(display-mode: standalone)').matches ||
-      (window.navigator as unknown as { standalone?: boolean }).standalone === true ||
-      document.referrer.includes('android-app://');
-    setIsStandalone(Boolean(standaloneCheck));
+    // Check if running in native Android APK or standalone PWA mode
+    setIsStandalone(isRunningInApp());
 
     // Register PWA Service Worker
     if ('serviceWorker' in navigator && process.env.NODE_ENV === 'production') {
