@@ -51,14 +51,13 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
 
   // Default server selection:
   // - YouTube if official 4K Hindi stream exists
-  // - AutoEmbed HD for Indian/Bollywood (AutoEmbed has full Indian catalog)
-  // - VidLink Clean 4K for Hollywood, Anime, Series & Cartoons (cleanest, fast, 0 rogue pop-ups)
+  // - VidLink Clean 4K for all Movies (including Bollywood), Series, Anime & Cartoons (fastest CDN, fewest ads)
   const [activeServer, setActiveServer] = useState<ServerType>(() => {
     if (media.hindi_youtube_id) return 'youtube';
-    if (isIndian) return 'autoembed';
     return 'vidlink';
   });
   const [iframeKey, setIframeKey] = useState(0);
+  const [isIframeLoading, setIsIframeLoading] = useState(true);
 
   // Ad Gate Phase: 'preroll' -> 'playing' -> 'midroll' -> 'playing'
   const [adPhase, setAdPhase] = useState<AdPhase>('preroll');
@@ -200,16 +199,20 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
 
   // Reset to optimal server & audio when media changes
   useEffect(() => {
-    setActiveServer(
-      media.hindi_youtube_id ? 'youtube' : isIndian ? 'autoembed' : 'vidlink'
-    );
+    setActiveServer(media.hindi_youtube_id ? 'youtube' : 'vidlink');
     setAudioMode('sub');
     setIndianAudioMode('hindi');
     setAdPhase('preroll');
+    setIsIframeLoading(true);
     setIframeKey(prev => prev + 1);
   }, [media.id, media.hindi_youtube_id, isIndian, isAnime]);
 
-  // Dynamic embed URLs across all high-speed, McAfee-safe streaming backends
+  // Show loading spinner briefly whenever episode or server changes
+  useEffect(() => {
+    setIsIframeLoading(true);
+  }, [activeServer, iframeKey, seasonNum, episodeNum, audioMode]);
+
+  // Dynamic embed URLs across high-speed streaming backends
   const embedUrls: Record<ServerType, string> = {
     youtube: media.hindi_youtube_id
       ? `https://www.youtube.com/embed/${media.hindi_youtube_id}?autoplay=1&rel=0`
@@ -218,13 +221,13 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
       ? `https://vidsrc.sh/embed/tv?tmdb=${rawId}&season=${seasonNum}&episode=${episodeNum}`
       : `https://vidsrc.sh/embed/movie?tmdb=${rawId}`,
     autoembed: isSeries
-      ? `https://autoembed.me/tv/tmdb/${rawId}-${seasonNum}-${episodeNum}`
-      : `https://autoembed.me/movie/tmdb/${rawId}`,
+      ? `https://player.autoembed.me/embed/tv/${rawId}/${seasonNum}/${episodeNum}`
+      : `https://player.autoembed.me/embed/movie/${rawId}`,
     vidlink: isAnime && malId
-      ? `https://vidlink.pro/anime/${malId}/${episodeNum}/${audioMode}?primaryColor=e50914`
+      ? `https://vidlink.pro/anime/${malId}/${episodeNum}/${audioMode}?primaryColor=e50914&autoplay=false`
       : isSeries
-        ? `https://vidlink.pro/tv/${rawId}/${seasonNum}/${episodeNum}?primaryColor=e50914`
-        : `https://vidlink.pro/movie/${rawId}?primaryColor=e50914`,
+        ? `https://vidlink.pro/tv/${rawId}/${seasonNum}/${episodeNum}?primaryColor=e50914&autoplay=false`
+        : `https://vidlink.pro/movie/${rawId}?primaryColor=e50914&autoplay=false`,
     twoembed: isSeries
       ? `https://www.2embed.cc/embedtv/${rawId}&s=${seasonNum}&e=${episodeNum}`
       : `https://www.2embed.cc/embed/${rawId}`,
@@ -348,28 +351,28 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                 </button>
               </>
             ) : isIndian ? (
-              /* Bollywood & Indian content: AutoEmbed & VidLink lead */
+              /* Bollywood & Indian content: VidLink Clean 4K leads with AutoEmbed Direct backup */
               <>
                 <button
-                  onClick={() => handleServerChange('autoembed')}
-                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${
-                    activeServer === 'autoembed'
-                      ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
-                      : 'bg-white/5 text-neutral-300 hover:bg-white/10'
-                  }`}
-                >
-                  <span>⚡</span>
-                  <span>Server 1 (AutoEmbed HD)</span>
-                </button>
-                <button
                   onClick={() => handleServerChange('vidlink')}
-                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-bold transition-all flex items-center gap-1.5 ${
                     activeServer === 'vidlink'
                       ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 2 (VidLink Clean 4K)
+                  <span>⚡</span>
+                  <span>Server 1 (VidLink Clean 4K)</span>
+                </button>
+                <button
+                  onClick={() => handleServerChange('autoembed')}
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
+                    activeServer === 'autoembed'
+                      ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
+                      : 'bg-white/5 text-neutral-300 hover:bg-white/10'
+                  }`}
+                >
+                  Server 2 (AutoEmbed HD)
                 </button>
                 <button
                   onClick={() => handleServerChange('vidsrc_sh')}
@@ -682,16 +685,25 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
           </div>
         )}
 
-        {/* Live Stream Iframe - Mounts once pre-roll ad completes */}
-        {adPhase !== 'preroll' ? (
-          <iframe
-            key={`${iframeKey}-${activeServer}-${audioMode}`}
-            src={embedUrls[activeServer]}
-            title={media.title}
-            className="w-full h-full border-0"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
-            allowFullScreen
-          />
+        {/* Live Stream Iframe - Preloads behind AdGate for non-YouTube servers for instant playback */}
+        {(activeServer !== 'youtube' || adPhase !== 'preroll') ? (
+          <>
+            {isIframeLoading && adPhase !== 'preroll' && (
+              <div className="absolute inset-0 z-10 bg-neutral-950/90 flex flex-col items-center justify-center gap-2 pointer-events-none">
+                <div className="w-8 h-8 rounded-full border-2 border-red-600 border-t-transparent animate-spin" />
+                <span className="text-xs text-neutral-300 font-medium">Loading fast stream...</span>
+              </div>
+            )}
+            <iframe
+              key={`${iframeKey}-${activeServer}-${audioMode}-${seasonNum}-${episodeNum}`}
+              src={embedUrls[activeServer]}
+              title={media.title}
+              className="w-full h-full border-0"
+              onLoad={() => setIsIframeLoading(false)}
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"
+              allowFullScreen
+            />
+          </>
         ) : (
           <div className="w-full h-full bg-neutral-950 flex flex-col items-center justify-center gap-2">
             <div className="w-8 h-8 rounded-full border-2 border-red-600 border-t-transparent animate-spin" />
@@ -895,7 +907,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                     Native Hindi Audio Track Active
                   </p>
                   <p className="text-[11px] text-neutral-400 leading-relaxed">
-                    This Indian title was produced in Hindi and streams in its original studio Hindi audio. Both <strong>Server 1 (AutoEmbed HD)</strong> and <strong>Server 2 (VidLink Multi-Audio)</strong> supply direct high-speed streams.
+                    This Indian title was produced in Hindi and streams in its original studio Hindi audio. Both <strong>Server 1 (VidLink Clean 4K)</strong> and <strong>Server 2 (AutoEmbed HD)</strong> supply direct high-speed streams.
                   </p>
                 </div>
               )

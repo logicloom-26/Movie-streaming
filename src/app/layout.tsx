@@ -75,6 +75,14 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="dark">
+      <head>
+        <link rel="preconnect" href="https://vidlink.pro" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://vidlink.pro" />
+        <link rel="preconnect" href="https://player.autoembed.me" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://player.autoembed.me" />
+        <link rel="preconnect" href="https://vidsrc.sh" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://vidsrc.sh" />
+      </head>
       <body className="min-h-screen bg-[#08090d] text-neutral-100 flex flex-col selection:bg-red-600 selection:text-white overflow-x-hidden">
         <PWAProvider>
           <AdProvider>
