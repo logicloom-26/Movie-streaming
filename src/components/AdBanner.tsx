@@ -85,7 +85,7 @@ export default function AdBanner({
               scrolling="no"
               frameBorder="0"
               className="rounded-lg shadow-lg border border-white/5"
-              sandbox="allow-scripts allow-same-origin allow-forms"
+              sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
             />
           </div>
         </div>

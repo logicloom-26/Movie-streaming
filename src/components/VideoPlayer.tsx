@@ -63,25 +63,10 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
   const [adPhase, setAdPhase] = useState<AdPhase>('preroll');
   const [midrollNotice, setMidrollNotice] = useState(false);
 
-  // Top-level Tab Hijack & Rogue Window Shield: Silently prevents ad networks from redirecting the user's tab away
+  // Top-level Tab Hijack Shield: Prevents external ads from hijacking the main tab navigation
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const originalOpen = window.open;
 
-    // Trap any rogue window.open calls from the main window context
-    window.open = function (url?: string | URL, target?: string, features?: string): Window | null {
-      if (url) {
-        const urlStr = String(url).toLowerCase();
-        const isInternal = urlStr.startsWith('/') || urlStr.includes(window.location.host);
-        if (!isInternal) {
-          console.warn('🛡️ [StreamVerse Shield] Blocked rogue external popup attempt:', url);
-          return null;
-        }
-      }
-      return originalOpen.call(window, url, target, features);
-    };
-
-    // If an external ad tries to redirect the main window (top-navigation hijack)
     const handleBeforeUnload = (e: BeforeUnloadEvent) => {
       if (adPhase === 'playing') {
         e.preventDefault();
@@ -92,7 +77,6 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
     window.addEventListener('beforeunload', handleBeforeUnload);
 
     return () => {
-      window.open = originalOpen;
       window.removeEventListener('beforeunload', handleBeforeUnload);
     };
   }, [adPhase]);
@@ -698,6 +682,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
               key={`${iframeKey}-${activeServer}-${audioMode}-${seasonNum}-${episodeNum}`}
               src={embedUrls[activeServer]}
               title={media.title}
+              data-video-player="true"
               className="w-full h-full border-0"
               onLoad={() => setIsIframeLoading(false)}
               allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen"

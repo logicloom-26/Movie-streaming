@@ -1,18 +1,26 @@
 package app.streamverse.movie;
 
+import android.content.Intent;
 import android.content.pm.ActivityInfo;
+import android.graphics.Bitmap;
+import android.net.Uri;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.os.Message;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.WebChromeClient;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.WebViewClient;
 import android.widget.FrameLayout;
 import androidx.activity.OnBackPressedCallback;
 import com.getcapacitor.BridgeActivity;
 import com.getcapacitor.BridgeWebChromeClient;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 public class MainActivity extends BridgeActivity {
     private View customView;
@@ -50,19 +58,90 @@ public class MainActivity extends BridgeActivity {
     private void setupShield(WebView webView) {
         WebSettings settings = webView.getSettings();
 
-        // 1. Silent Popup & Multi-Window Shield
-        // Disables creating secondary windows, neutralizing iframe window.open() popup attacks
-        settings.setSupportMultipleWindows(false);
+        // Enable multi-window routing so legitimate Adsterra ad clicks reach onCreateWindow,
+        // while keeping unprompted background JS popups blocked.
+        settings.setSupportMultipleWindows(true);
         settings.setJavaScriptCanOpenWindowsAutomatically(false);
         settings.setDomStorageEnabled(true);
         settings.setMediaPlaybackRequiresUserGesture(false);
 
-        // 2. Custom BridgeWebChromeClient: drops ad popups & enables smooth native fullscreen video
+        // Custom BridgeWebChromeClient: smart popup filter + native fullscreen video
         webView.setWebChromeClient(new BridgeWebChromeClient(this.getBridge()) {
             @Override
             public boolean onCreateWindow(WebView view, boolean isDialog, boolean isUserGesture, Message resultMsg) {
-                // Silently drop any popup window created by ad networks
-                return false;
+                // Always block automatic/non-gesture popups
+                if (!isUserGesture || resultMsg == null) {
+                    return false;
+                }
+
+                // Capture the target URL in an invisible off-screen WebView first
+                final WebView tempWebView = new WebView(MainActivity.this);
+                tempWebView.getSettings().setJavaScriptEnabled(true);
+                final AtomicBoolean handled = new AtomicBoolean(false);
+                final Handler cleanupHandler = new Handler(Looper.getMainLooper());
+
+                Runnable destroyTemp = () -> {
+                    try {
+                        tempWebView.stopLoading();
+                        tempWebView.destroy();
+                    } catch (Exception ignored) {}
+                };
+
+                cleanupHandler.postDelayed(() -> {
+                    if (handled.compareAndSet(false, true)) {
+                        destroyTemp.run();
+                    }
+                }, 3000);
+
+                tempWebView.setWebViewClient(new WebViewClient() {
+                    private boolean processUrl(WebView v, String url) {
+                        if (url == null || url.isEmpty() || "about:blank".equalsIgnoreCase(url)) {
+                            return false;
+                        }
+                        if (!url.startsWith("http://") && !url.startsWith("https://")) {
+                            return false;
+                        }
+                        if (!handled.compareAndSet(false, true)) {
+                            return true;
+                        }
+
+                        v.stopLoading();
+                        cleanupHandler.removeCallbacksAndMessages(null);
+
+                        // Check if focus is currently inside a third-party video player iframe
+                        view.evaluateJavascript(
+                            "(function(){var a=document.activeElement;return a&&a.getAttribute&&a.getAttribute('data-video-player')==='true'?'VIDEO':'ALLOW';})()",
+                            activeState -> {
+                                destroyTemp.run();
+                                boolean isFromVideoPlayer = activeState != null && activeState.contains("VIDEO");
+                                if (!isFromVideoPlayer) {
+                                    // Legitimate user click on Adsterra banner / Social Bar / external link: open in browser
+                                    try {
+                                        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+                                        startActivity(intent);
+                                    } catch (Exception ignored) {}
+                                }
+                                // If from video player iframe, silently drop the unwanted popup!
+                            }
+                        );
+                        return true;
+                    }
+
+                    @Override
+                    public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest request) {
+                        return processUrl(v, request.getUrl().toString());
+                    }
+
+                    @Override
+                    public void onPageStarted(WebView v, String url, Bitmap favicon) {
+                        processUrl(v, url);
+                    }
+                });
+
+                WebView.WebViewTransport transport = (WebView.WebViewTransport) resultMsg.obj;
+                transport.setWebView(tempWebView);
+                resultMsg.sendToTarget();
+                return true;
             }
 
             @Override

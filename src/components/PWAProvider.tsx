@@ -70,28 +70,22 @@ export default function PWAProvider({ children }: { children: React.ReactNode })
       console.log('🎉 [StreamVerse PWA] App installed successfully');
     });
 
-    // Global Anti-Popup Shield: Prevent any rogue external scripts from opening new tabs
-    const originalOpen = window.open;
-    window.open = function (url?: string | URL, target?: string, features?: string): Window | null {
-      if (url) {
-        const urlStr = String(url).toLowerCase();
-        const isInternal =
-          urlStr.startsWith('/') ||
-          urlStr.includes(window.location.host) ||
-          urlStr.startsWith('mailto:') ||
-          urlStr.startsWith('tel:');
-
-        if (!isInternal) {
-          console.warn('🛡️ [Global AdShield] Blocked rogue external popup tab attempt:', url);
-          return null;
-        }
+    // Clear video player iframe focus when user taps anywhere on the host page
+    // (such as Adsterra banners, Social Bar notifications, or navigation links)
+    const clearVideoPlayerFocus = () => {
+      const active = document.activeElement as HTMLElement | null;
+      if (active && active.getAttribute && active.getAttribute('data-video-player') === 'true') {
+        active.blur();
       }
-      return originalOpen.call(window, url, target, features);
     };
+
+    document.addEventListener('touchstart', clearVideoPlayerFocus, { capture: true, passive: true });
+    document.addEventListener('pointerdown', clearVideoPlayerFocus, { capture: true, passive: true });
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-      window.open = originalOpen;
+      document.removeEventListener('touchstart', clearVideoPlayerFocus, { capture: true });
+      document.removeEventListener('pointerdown', clearVideoPlayerFocus, { capture: true });
     };
   }, []);
 
