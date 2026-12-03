@@ -33,16 +33,16 @@ export const SERIES_SEASON_CONFIG: Record<string, { seasonCounts: number[]; defa
   'kdrama-96162': { seasonCounts: [16], defaultDuration: '70m' }, // Itaewon Class
   'kdrama-215720': { seasonCounts: [16], defaultDuration: '80m' }, // Queen of Tears
 
-  // Anime
+  // Anime (real per-episode lengths verified via AniList, without TV commercial slots)
   'anime-38000': { seasonCounts: [26, 18, 11, 8], defaultDuration: '24m' }, // Demon Slayer
-  'anime-5114': { seasonCounts: [64], defaultDuration: '24m' }, // Fullmetal Alchemist: Brotherhood
+  'anime-5114': { seasonCounts: [64], defaultDuration: '25m' }, // Fullmetal Alchemist: Brotherhood
   'anime-16498': { seasonCounts: [25, 12, 22, 30], defaultDuration: '24m' }, // Attack on Titan
   'anime-21': { seasonCounts: [61, 16, 15, 13, 13, 22, 33, 35, 73, 45, 26, 14, 100, 58, 62, 50, 118, 32, 14, 195], defaultDuration: '24m' }, // One Piece
   'anime-40748': { seasonCounts: [24, 23], defaultDuration: '24m' }, // Jujutsu Kaisen
   'anime-52299': { seasonCounts: [12, 13], defaultDuration: '24m' }, // Solo Leveling
   'anime-1535': { seasonCounts: [37], defaultDuration: '23m' }, // Death Note
   'anime-1735': { seasonCounts: [32, 21, 18, 17, 24, 31, 8, 24, 21, 25, 21, 33, 20, 25, 28, 13, 11, 21, 20, 21], defaultDuration: '23m' }, // Naruto Shippuden
-  'anime-44511': { seasonCounts: [12], defaultDuration: '24m' }, // Chainsaw Man
+  'anime-44511': { seasonCounts: [12], defaultDuration: '25m' }, // Chainsaw Man
 
   // Cartoons
   'cartoon-60625': { seasonCounts: [11, 10, 10, 10, 10, 10, 10], defaultDuration: '22m' }, // Rick and Morty
@@ -128,6 +128,62 @@ const TVMAZE_QUERY_OVERRIDES: Record<string, string> = {
 };
 
 /**
+ * Fetch exact per-episode anime runtime (minutes) from AniList GraphQL when not configured locally
+ */
+async function fetchAniListDurationMinutes(malId: number): Promise<number | null> {
+  if (!Number.isFinite(malId) || malId <= 0) return null;
+  try {
+    const res = await fetch('https://graphql.anilist.co', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        query: 'query ($idMal: Int) { Media(idMal: $idMal, type: ANIME) { duration } }',
+        variables: { idMal: malId },
+      }),
+      next: { revalidate: 86400 },
+    });
+    if (res.ok) {
+      const json = await res.json();
+      const dur = json?.data?.Media?.duration;
+      if (typeof dur === 'number' && dur > 0) return dur;
+    }
+  } catch {}
+  return null;
+}
+
+/**
+ * Normalize TVMaze broadcast slot runtimes (e.g. 30m/60m commercial TV blocks) into real episode lengths
+ */
+function normalizeEpisodeDuration(
+  rawRuntime: number | null | undefined,
+  seriesId: string,
+  isAnime: boolean,
+  aniListMinutes: number | null,
+  fallbackDuration?: string
+): string {
+  const realDefault = aniListMinutes
+    ? `${aniListMinutes}m`
+    : getSeriesDefaultDuration(seriesId, fallbackDuration);
+  const defaultMin = parseInt(realDefault, 10);
+
+  if (!rawRuntime || rawRuntime <= 0) {
+    return realDefault;
+  }
+
+  // TVMaze reports 30m for standard 22-25m anime/animated TV broadcast slots (with commercials)
+  if (rawRuntime === 30 && (isAnime || (defaultMin >= 20 && defaultMin <= 26))) {
+    return realDefault;
+  }
+
+  // TVMaze reports 60m for 1-hour Japanese TV special broadcast slots (~48m actual video)
+  if (rawRuntime === 60 && isAnime) {
+    return '48m';
+  }
+
+  return `${rawRuntime}m`;
+}
+
+/**
  * Fetch full real episode list across all seasons from TVMaze (100% free, no API key required)
  */
 export async function fetchSeriesEpisodesFromAPI(media: MediaItem): Promise<Episode[]> {
@@ -136,6 +192,10 @@ export async function fetchSeriesEpisodesFromAPI(media: MediaItem): Promise<Epis
     return episodesCache.get(cacheKey)!;
   }
 
+  const isAnime = media.type === 'anime' || cacheKey.startsWith('anime-');
+  const needsAniListDuration = isAnime && !SERIES_SEASON_CONFIG[cacheKey];
+  const malId = needsAniListDuration ? parseInt(cacheKey.replace('anime-', ''), 10) : 0;
+
   // Clean search title: remove parentheticals like "(Shingeki no Kyojin)"
   const cleanTitle = media.title.replace(/\s*\([^)]*\)/g, '').trim();
   const override = TVMAZE_QUERY_OVERRIDES[cacheKey];
@@ -143,10 +203,15 @@ export async function fetchSeriesEpisodesFromAPI(media: MediaItem): Promise<Epis
     ? `https://api.tvmaze.com/shows/${override.replace('id:', '')}/episodes`
     : `https://api.tvmaze.com/singlesearch/shows?q=${encodeURIComponent(override || cleanTitle)}&embed=episodes`;
 
+  const aniListMinutesPromise = needsAniListDuration
+    ? fetchAniListDurationMinutes(malId)
+    : Promise.resolve(null);
+
   try {
-    const res = await fetch(url, {
-      next: { revalidate: 86400 }, // Cache on edge for 24 hours
-    });
+    const [res, aniListMinutes] = await Promise.all([
+      fetch(url, { next: { revalidate: 86400 } }),
+      aniListMinutesPromise,
+    ]);
 
     if (res.ok) {
       const data = await res.json();
@@ -159,7 +224,7 @@ export async function fetchSeriesEpisodesFromAPI(media: MediaItem): Promise<Epis
           season_number: ep.season,
           title: ep.name || `Episode ${ep.number}`,
           overview: ep.summary ? ep.summary.replace(/<[^>]*>/g, '').trim() : `${media.title} - Season ${ep.season}, Episode ${ep.number}`,
-          duration: ep.runtime ? `${ep.runtime}m` : getSeriesDefaultDuration(cacheKey, media.duration),
+          duration: normalizeEpisodeDuration(ep.runtime, cacheKey, isAnime, aniListMinutes, media.duration),
           still_path: ep.image?.original || ep.image?.medium || media.backdrop_path || media.poster_path,
         }));
 
