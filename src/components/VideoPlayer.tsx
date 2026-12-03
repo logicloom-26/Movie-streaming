@@ -607,10 +607,9 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
             )
           ) : isKDrama ? (
             hasKDramaEnglishDub ? (
-              /* K-Drama with Multi-Audio mirrors (Korean default, English Dub selectable inside player when hosted) */
               <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-rose-500/35 text-[11px] font-bold text-rose-300 whitespace-nowrap shrink-0 shadow-sm">
-                <span>🇰🇷</span>
-                <span>KOR • Multi-Audio (⚙️ inside player)</span>
+                <span>🎙️</span>
+                <span>English Dub Available</span>
               </div>
             ) : (
               <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 text-[11px] text-neutral-300 whitespace-nowrap shrink-0">
@@ -895,16 +894,16 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
         </span>
       </div>
 
-      {/* Helpful Audio Notice for K-Dramas */}
-      {isKDrama && (
+      {/* Helpful Audio Notice for K-Dramas that actually offer English Dub */}
+      {isKDrama && hasKDramaEnglishDub && (
         <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-neutral-200 text-xs shadow-lg">
           <Info className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="font-bold text-rose-300">
-              How to Switch to English Dub ({media.title})
+              English Dub Available ({media.title})
             </p>
             <p className="text-[11px] text-neutral-300 leading-relaxed">
-              Free embed servers load the original <strong>Korean audio with English subtitles</strong> by default. To switch to an English-dubbed stream when available on a mirror: open the <strong>⚙️ Settings → Audio</strong> track menu inside the video player, or switch between <strong>VidLink 4K</strong>, <strong>AutoEmbed</strong>, <strong>VidFast</strong>, and <strong>2Embed</strong> (and check the server/mirror list inside the player).
+              Check the <strong>⚙️ Settings → Audio</strong> track menu inside the player or switch servers to select the English Dub track.
             </p>
           </div>
         </div>

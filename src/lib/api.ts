@@ -1461,7 +1461,7 @@ export const CURATED_CATALOG: MediaItem[] = [
       stream_url: SAMPLE_STREAMS.hls_cartoon,
     })),
   },
-  // --- Popular Complete K-Dramas (English Dub & Korean Audio) ---
+  // --- Popular Complete K-Dramas (Korean Audio & English Subtitles) ---
   {
     id: 'kdrama-93405',
     tmdb_id: 93405,
@@ -1479,7 +1479,7 @@ export const CURATED_CATALOG: MediaItem[] = [
     seasons_count: 3,
     status: 'Completed',
     quality: '4K Ultra HD',
-    sub_or_dub: 'both',
+    sub_or_dub: 'sub',
     stream_url: SAMPLE_STREAMS.hls_action,
   },
   {
@@ -1499,7 +1499,7 @@ export const CURATED_CATALOG: MediaItem[] = [
     seasons_count: 1,
     status: 'Completed',
     quality: '4K Ultra HD',
-    sub_or_dub: 'both',
+    sub_or_dub: 'sub',
     stream_url: SAMPLE_STREAMS.hls_action,
   },
   {
@@ -1519,7 +1519,7 @@ export const CURATED_CATALOG: MediaItem[] = [
     seasons_count: 1,
     status: 'Completed',
     quality: '4K Ultra HD',
-    sub_or_dub: 'both',
+    sub_or_dub: 'sub',
     stream_url: SAMPLE_STREAMS.hls_action,
   },
   {
@@ -1539,7 +1539,7 @@ export const CURATED_CATALOG: MediaItem[] = [
     seasons_count: 1,
     status: 'Completed',
     quality: '1080p HD',
-    sub_or_dub: 'both',
+    sub_or_dub: 'sub',
     stream_url: SAMPLE_STREAMS.hls_action,
   },
   {
@@ -1559,7 +1559,7 @@ export const CURATED_CATALOG: MediaItem[] = [
     seasons_count: 1,
     status: 'Completed',
     quality: '4K Ultra HD',
-    sub_or_dub: 'both',
+    sub_or_dub: 'sub',
     stream_url: SAMPLE_STREAMS.hls_action,
   },
   {
@@ -1579,7 +1579,7 @@ export const CURATED_CATALOG: MediaItem[] = [
     seasons_count: 1,
     status: 'Completed',
     quality: '1080p HD',
-    sub_or_dub: 'both',
+    sub_or_dub: 'sub',
     stream_url: SAMPLE_STREAMS.hls_action,
   },
   {
@@ -1599,7 +1599,7 @@ export const CURATED_CATALOG: MediaItem[] = [
     seasons_count: 3,
     status: 'Completed',
     quality: '4K Ultra HD',
-    sub_or_dub: 'both',
+    sub_or_dub: 'sub',
     stream_url: SAMPLE_STREAMS.hls_action,
   },
   {
@@ -1619,7 +1619,7 @@ export const CURATED_CATALOG: MediaItem[] = [
     seasons_count: 2,
     status: 'Completed',
     quality: '4K Ultra HD',
-    sub_or_dub: 'both',
+    sub_or_dub: 'sub',
     stream_url: SAMPLE_STREAMS.hls_action,
   },
   {
@@ -1639,7 +1639,7 @@ export const CURATED_CATALOG: MediaItem[] = [
     seasons_count: 1,
     status: 'Completed',
     quality: '4K Ultra HD',
-    sub_or_dub: 'both',
+    sub_or_dub: 'sub',
     stream_url: SAMPLE_STREAMS.hls_action,
   },
   {
@@ -1659,7 +1659,7 @@ export const CURATED_CATALOG: MediaItem[] = [
     seasons_count: 2,
     status: 'Completed',
     quality: '1080p HD',
-    sub_or_dub: 'both',
+    sub_or_dub: 'sub',
     stream_url: SAMPLE_STREAMS.hls_action,
   },
   {
@@ -1679,7 +1679,7 @@ export const CURATED_CATALOG: MediaItem[] = [
     seasons_count: 1,
     status: 'Completed',
     quality: '1080p HD',
-    sub_or_dub: 'both',
+    sub_or_dub: 'sub',
     stream_url: SAMPLE_STREAMS.hls_action,
   },
   {

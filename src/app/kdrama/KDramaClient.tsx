@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
-import { Heart, Mic, Subtitles, Sparkles, Search, MessageSquarePlus, Layers, X } from 'lucide-react';
+import { Heart, Flame, Subtitles, Sparkles, Search, MessageSquarePlus, Layers, X } from 'lucide-react';
 import { MediaItem } from '@/types';
 import MediaCard from '@/components/MediaCard';
 import SuggestionModal from '@/components/SuggestionModal';
@@ -10,19 +10,19 @@ interface KDramaClientProps {
   initialItems: MediaItem[];
 }
 
-type TabType = 'all' | 'dub' | 'multi' | 'romance';
+type TabType = 'all' | 'multi' | 'thriller' | 'romance';
 
 export default function KDramaClient({ initialItems }: KDramaClientProps) {
   const [selectedTab, setSelectedTab] = useState<TabType>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [suggestionModalOpen, setSuggestionModalOpen] = useState(false);
 
-  const dubCount = useMemo(
-    () => initialItems.filter(item => item.sub_or_dub === 'both' || item.sub_or_dub === 'dub').length,
-    [initialItems]
-  );
   const multiSeasonCount = useMemo(
     () => initialItems.filter(item => (item.seasons_count || 1) > 1).length,
+    [initialItems]
+  );
+  const thrillerCount = useMemo(
+    () => initialItems.filter(item => item.genres?.some(g => ['Thriller', 'Action', 'Horror', 'Crime'].includes(g))).length,
     [initialItems]
   );
   const romanceCount = useMemo(
@@ -32,10 +32,10 @@ export default function KDramaClient({ initialItems }: KDramaClientProps) {
 
   const filteredItems = useMemo(() => {
     return initialItems.filter(item => {
-      if (selectedTab === 'dub' && item.sub_or_dub !== 'both' && item.sub_or_dub !== 'dub') {
+      if (selectedTab === 'multi' && (item.seasons_count || 1) <= 1) {
         return false;
       }
-      if (selectedTab === 'multi' && (item.seasons_count || 1) <= 1) {
+      if (selectedTab === 'thriller' && !item.genres?.some(g => ['Thriller', 'Action', 'Horror', 'Crime'].includes(g))) {
         return false;
       }
       if (selectedTab === 'romance' && !item.genres?.includes('Romance')) {
@@ -55,8 +55,8 @@ export default function KDramaClient({ initialItems }: KDramaClientProps) {
 
   const tabs: { id: TabType; label: string; count: number; icon: React.ElementType }[] = [
     { id: 'all', label: 'All Complete K-Dramas', count: initialItems.length, icon: Sparkles },
-    { id: 'dub', label: 'English Dub Available', count: dubCount, icon: Mic },
     { id: 'multi', label: 'Multi-Season Hits', count: multiSeasonCount, icon: Layers },
+    { id: 'thriller', label: 'Thriller & Action', count: thrillerCount, icon: Flame },
     { id: 'romance', label: 'Romance & Comedy', count: romanceCount, icon: Heart },
   ];
 
@@ -72,7 +72,7 @@ export default function KDramaClient({ initialItems }: KDramaClientProps) {
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gradient-to-r from-rose-500/20 via-pink-500/20 to-red-500/20 border border-rose-500/30 text-rose-300 text-xs font-bold tracking-wide uppercase">
               <span className="w-2 h-2 rounded-full bg-rose-400 animate-pulse" />
-              <span>🇰🇷 Complete K-Drama Series • English Dub &amp; Sub</span>
+              <span>🇰🇷 Complete K-Drama Series • Korean Audio &amp; Eng Sub</span>
             </div>
 
             <div className="flex items-center gap-3">
@@ -85,7 +85,7 @@ export default function KDramaClient({ initialItems }: KDramaClientProps) {
             </div>
 
             <p className="text-xs sm:text-sm text-neutral-300 leading-relaxed">
-              Binge full, completed Korean drama series in HD with official <strong>English Dub</strong> audio tracks and multi-language subtitles via the player&rsquo;s <strong>Audio / [CC]</strong> controls.
+              Binge full, completed Korean drama series in HD with original Korean audio and multi-language subtitles via the player&rsquo;s <strong>[CC] Captions</strong> controls.
             </p>
           </div>
 
@@ -155,11 +155,11 @@ export default function KDramaClient({ initialItems }: KDramaClientProps) {
         </div>
       </div>
 
-      {/* Helpful Audio Tip Banner */}
-      <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-200">
-        <Subtitles className="w-4 h-4 text-emerald-400 shrink-0" />
+      {/* Helpful Subtitles Tip Banner */}
+      <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-white/5 border border-white/10 text-xs text-neutral-300">
+        <Subtitles className="w-4 h-4 text-rose-400 shrink-0" />
         <span>
-          <strong>Audio &amp; Dub Tip:</strong> Streams start in <strong>Korean audio with English subtitles</strong>. For series marked <strong>KOR • MULTI-AUDIO</strong>, check the player&rsquo;s <strong>⚙️ Settings → Audio</strong> track menu or switch between <strong>VidLink</strong>, <strong>AutoEmbed</strong>, <strong>VidFast</strong>, and <strong>2Embed</strong> for English-dubbed mirrors.
+          <strong>Subtitles Tip:</strong> All K-Dramas play in original <strong>Korean audio with English subtitles</strong>. Tap <strong>[CC]</strong> inside the player to adjust subtitle language, font size, or appearance.
         </span>
       </div>
 

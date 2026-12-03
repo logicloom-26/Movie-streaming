@@ -75,7 +75,7 @@ export default async function HomePage() {
         />
 
         <MediaRow
-          title="Popular Complete K-Dramas (Eng Dub & Sub)"
+          title="Popular Complete K-Dramas"
           items={kdramas}
           iconType="kdrama"
           viewAllHref="/kdrama"
