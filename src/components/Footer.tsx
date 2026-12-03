@@ -33,6 +33,7 @@ export default function Footer() {
               <li><Link href="/movies" className="hover:text-white transition-colors">Movies</Link></li>
               <li><Link href="/indian" className="hover:text-white transition-colors">Indian &amp; Bollywood</Link></li>
               <li><Link href="/series" className="hover:text-white transition-colors">TV Series</Link></li>
+              <li><Link href="/kdrama" className="hover:text-white transition-colors">K-Dramas</Link></li>
               <li><Link href="/anime" className="hover:text-white transition-colors">Anime</Link></li>
               <li><Link href="/cartoons" className="hover:text-white transition-colors">Cartoons</Link></li>
               <li><Link href="/watchlist" className="hover:text-white transition-colors">My Watchlist</Link></li>

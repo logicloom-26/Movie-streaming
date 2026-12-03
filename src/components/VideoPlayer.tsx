@@ -25,8 +25,20 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
   const containerRef = useRef<HTMLDivElement>(null);
 
   const isAnime = media.type === 'anime' || String(media.id).startsWith('anime-');
+  const isKDrama =
+    media.type === 'kdrama' ||
+    String(media.id).startsWith('kdrama-') ||
+    Boolean(media.genres?.includes('K-Drama'));
+  const hasKDramaEnglishDub = isKDrama && Boolean(media.sub_or_dub === 'both' || media.sub_or_dub === 'dub');
   const malId = isAnime ? String(media.id).replace('anime-', '') : '';
-  const rawId = media.tmdb_id || String(media.id).replace('movie-', '').replace('cartoon-', '').replace('anime-', '').replace('tv-', '');
+  const rawId =
+    media.tmdb_id ||
+    String(media.id)
+      .replace('movie-', '')
+      .replace('cartoon-', '')
+      .replace('anime-', '')
+      .replace('kdrama-', '')
+      .replace('tv-', '');
   const isSeries = media.type !== 'movie';
   const seasonNum = currentEpisode?.season_number || 1;
   const episodeNum = currentEpisode?.episode_number || 1;
@@ -560,6 +572,19 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                 <span>Japanese (English Subs)</span>
               </div>
             )
+          ) : isKDrama ? (
+            hasKDramaEnglishDub ? (
+              /* K-Drama with English Dub & Korean multi-audio inside player */
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-rose-500/35 text-[11px] font-bold text-rose-300 shadow-sm">
+                <span>🇰🇷</span>
+                <span>ENG DUB + Korean (Select inside ⚙️)</span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 text-[11px] text-neutral-300">
+                <span>🇰🇷</span>
+                <span>Korean (English Subs)</span>
+              </div>
+            )
           ) : (
             /* Hollywood / International Content */
             <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 text-[11px] text-neutral-300">
@@ -814,6 +839,10 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                 ? isSouthIndianPanIndia
                   ? `⚡ Server: ${activeServer.toUpperCase()} • Original Regional Theatrical Audio (Telugu/Kannada) • Subtitles via [CC]`
                   : `⚡ Server: ${activeServer.toUpperCase()} • 🇮🇳 Hindi Original Studio Audio • Subtitles customizable via [CC]`
+                : isKDrama
+                  ? hasKDramaEnglishDub
+                    ? `⚡ Server: ${activeServer.toUpperCase()} • 🇰🇷 K-Drama Multi-Audio (Switch to English Dub or Korean via player ⚙️ Audio menu)`
+                    : `⚡ Server: ${activeServer.toUpperCase()} • 🇰🇷 Korean Audio with English Subtitles • Customize via [CC]`
                 : isAnime
                   ? hasAnimeDubAvailable
                     ? `Anime Mode: ${audioMode === 'sub' ? '⛩️ Japanese SUB' : '🎙️ English DUB'} active on Server: ${activeServer.toUpperCase()}`
@@ -951,12 +980,22 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                   <span>Audio Format:</span>
                 </div>
                 <p className="text-xs text-neutral-300 font-semibold">
-                  {isAnime ? 'Original Japanese Voice Cast (with English Subtitles)' : 'Original Theatrical English Audio'}
+                  {isKDrama
+                    ? hasKDramaEnglishDub
+                      ? '🇰🇷 K-Drama Multi-Audio (English Dub & Korean)'
+                      : '🇰🇷 Original Korean Audio (with English Subtitles)'
+                    : isAnime
+                      ? 'Original Japanese Voice Cast (with English Subtitles)'
+                      : 'Original Theatrical English Audio'}
                 </p>
                 <p className="text-[11px] text-neutral-400 leading-relaxed">
-                  {isAnime
-                    ? 'This anime is provided in its original Japanese voice track with full English subtitles. Separate English voice dubs are not distributed by third-party embed scrapers.'
-                    : 'This title is provided in its original theatrical release. Subtitles in multiple languages are accessible inside the player via [CC].'}
+                  {isKDrama
+                    ? hasKDramaEnglishDub
+                      ? 'Click the Audio / Gear (⚙️) button inside the video player on VidLink 4K or AutoEmbed HD to switch between English Dubbed and Korean audio tracks.'
+                      : 'Provided in original Korean audio with English subtitles available inside the player via [CC].'
+                    : isAnime
+                      ? 'This anime is provided in its original Japanese voice track with full English subtitles. Separate English voice dubs are not distributed by third-party embed scrapers.'
+                      : 'This title is provided in its original theatrical release. Subtitles in multiple languages are accessible inside the player via [CC].'}
                 </p>
               </div>
             )}

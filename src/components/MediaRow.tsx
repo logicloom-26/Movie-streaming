@@ -2,11 +2,11 @@
 
 import React, { useRef } from 'react';
 import Link from 'next/link';
-import { ChevronLeft, ChevronRight, Clapperboard, Sparkles, Tv, Film, Flame } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Clapperboard, Sparkles, Tv, Film, Flame, Heart } from 'lucide-react';
 import { MediaItem } from '@/types';
 import MediaCard from './MediaCard';
 
-export type IconType = 'movie' | 'anime' | 'series' | 'cartoon' | 'flame';
+export type IconType = 'movie' | 'anime' | 'series' | 'kdrama' | 'cartoon' | 'flame';
 
 interface MediaRowProps {
   title: string;
@@ -19,6 +19,7 @@ const iconMap = {
   movie: Clapperboard,
   anime: Sparkles,
   series: Tv,
+  kdrama: Heart,
   cartoon: Film,
   flame: Flame,
 };

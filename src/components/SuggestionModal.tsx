@@ -7,20 +7,26 @@ import {
 } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
 
+export type RequestContentType = 'movie' | 'series' | 'kdrama' | 'anime' | 'cartoon';
+
 interface SuggestionModalProps {
   isOpen: boolean;
   onClose: () => void;
   initialTitle?: string;
+  initialType?: RequestContentType;
+  initialLanguage?: string;
 }
 
 export default function SuggestionModal({
   isOpen,
   onClose,
   initialTitle = '',
+  initialType = 'movie',
+  initialLanguage = 'Hindi Dubbed',
 }: SuggestionModalProps) {
   const [title, setTitle] = useState(initialTitle);
-  const [type, setType] = useState<'movie' | 'series' | 'anime' | 'cartoon'>('movie');
-  const [language, setLanguage] = useState<string>('Hindi Dubbed');
+  const [type, setType] = useState<RequestContentType>(initialType);
+  const [language, setLanguage] = useState<string>(initialLanguage);
   const [description, setDescription] = useState('');
   const [userEmail, setUserEmail] = useState('');
   const [loading, setLoading] = useState(false);
@@ -30,6 +36,8 @@ export default function SuggestionModal({
   useEffect(() => {
     if (isOpen) {
       if (initialTitle) setTitle(initialTitle);
+      setType(initialType);
+      setLanguage(initialLanguage);
       const user = getCurrentUser();
       if (user?.email) {
         setUserEmail(user.email);
@@ -37,7 +45,7 @@ export default function SuggestionModal({
       setError(null);
       setIsSuccess(false);
     }
-  }, [isOpen, initialTitle]);
+  }, [isOpen, initialTitle, initialType, initialLanguage]);
 
   if (!isOpen) return null;
 
@@ -177,7 +185,7 @@ export default function SuggestionModal({
                   required
                   value={title}
                   onChange={e => setTitle(e.target.value)}
-                  placeholder="e.g. Kantara: Chapter 1, Shogun, Jujutsu Kaisen 0..."
+                  placeholder="e.g. Lovely Runner, Goblin, Jawan, Shogun..."
                   className="w-full bg-white/5 border border-white/10 rounded-xl py-2.5 px-3.5 text-sm text-white placeholder-neutral-500 focus:outline-none focus:ring-2 focus:ring-red-500 transition-all"
                 />
               </div>
@@ -187,19 +195,32 @@ export default function SuggestionModal({
                 <label className="block text-xs font-semibold text-neutral-200 mb-1.5">
                   Content Type
                 </label>
-                <div className="grid grid-cols-4 gap-2">
-                  {(['movie', 'series', 'anime', 'cartoon'] as const).map(t => (
+                <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
+                  {(
+                    [
+                      { id: 'movie', label: 'Movie' },
+                      { id: 'series', label: 'Series' },
+                      { id: 'kdrama', label: 'K-Drama' },
+                      { id: 'anime', label: 'Anime' },
+                      { id: 'cartoon', label: 'Cartoon' },
+                    ] as const
+                  ).map(item => (
                     <button
-                      key={t}
+                      key={item.id}
                       type="button"
-                      onClick={() => setType(t)}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold capitalize transition-all border ${
-                        type === t
+                      onClick={() => {
+                        setType(item.id);
+                        if (item.id === 'kdrama' && language === 'Hindi Dubbed') {
+                          setLanguage('English Dub');
+                        }
+                      }}
+                      className={`py-2 px-2 rounded-xl text-xs font-bold transition-all border ${
+                        type === item.id
                           ? 'bg-red-600 border-red-500 text-white shadow-md shadow-red-600/30'
                           : 'bg-white/5 border-white/10 text-neutral-400 hover:text-white hover:bg-white/10'
                       }`}
                     >
-                      {t}
+                      {item.label}
                     </button>
                   ))}
                 </div>

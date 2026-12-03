@@ -7,6 +7,7 @@ import {
   getFeaturedMedia,
   getTrendingMovies,
   getTrendingSeries,
+  getKDramas,
   getTopCartoons,
   getLiveAnime,
   getIndianContent,
@@ -20,10 +21,11 @@ export default async function HomePage() {
     testMongoConnection().catch(() => {});
   }
 
-  const [featured, movies, series, cartoons, anime, indian] = await Promise.all([
+  const [featured, movies, series, kdramas, cartoons, anime, indian] = await Promise.all([
     getFeaturedMedia(),
     getTrendingMovies(),
     getTrendingSeries(),
+    getKDramas(),
     getTopCartoons(),
     getLiveAnime(15),
     getIndianContent(),
@@ -70,6 +72,13 @@ export default async function HomePage() {
           items={series}
           iconType="series"
           viewAllHref="/series"
+        />
+
+        <MediaRow
+          title="Popular Complete K-Dramas (Eng Dub & Sub)"
+          items={kdramas}
+          iconType="kdrama"
+          viewAllHref="/kdrama"
         />
 
         <MediaRow

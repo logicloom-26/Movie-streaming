@@ -11,6 +11,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     '/movies',
     '/indian',
     '/series',
+    '/kdrama',
     '/anime',
     '/cartoons',
     '/search',

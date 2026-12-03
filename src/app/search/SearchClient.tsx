@@ -49,6 +49,7 @@ export default function SearchClient() {
     { id: 'all', label: 'All Titles' },
     { id: 'movie', label: 'Movies' },
     { id: 'tv', label: 'TV Shows' },
+    { id: 'kdrama', label: 'K-Dramas' },
     { id: 'anime', label: 'Anime' },
     { id: 'cartoon', label: 'Cartoons' },
   ];

@@ -1,4 +1,4 @@
-export type MediaType = 'movie' | 'tv' | 'anime' | 'cartoon';
+export type MediaType = 'movie' | 'tv' | 'kdrama' | 'anime' | 'cartoon';
 
 export interface Episode {
   id: number | string;

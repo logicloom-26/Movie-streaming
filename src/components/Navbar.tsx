@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Film, Tv, Flame, Clapperboard, Bookmark, Search, Play, Sparkles, Menu, X,
-  User as UserIcon, LogOut, History, ChevronDown, MessageSquarePlus, Crown, Smartphone, Download
+  User as UserIcon, LogOut, History, ChevronDown, MessageSquarePlus, Crown, Smartphone, Download, Heart
 } from 'lucide-react';
 import { getWatchlist, getWatchHistory } from '@/lib/storage';
 import { getCurrentUser, logoutUser, getInitials } from '@/lib/auth';
@@ -112,6 +112,7 @@ export default function Navbar() {
     { label: 'Movies', href: '/movies', icon: Clapperboard },
     { label: 'Indian', href: '/indian', icon: Crown },
     { label: 'Series', href: '/series', icon: Tv },
+    { label: 'K-Drama', href: '/kdrama', icon: Heart },
     { label: 'Anime', href: '/anime', icon: Sparkles },
     { label: 'Cartoons', href: '/cartoons', icon: Film },
   ];

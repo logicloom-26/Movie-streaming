@@ -82,6 +82,7 @@ export default function MediaCard({ media }: MediaCardProps) {
               .replace('anime-', '');
             const isSouthIndianPanIndia = isIndian && ['579974', '801688', '587412'].includes(rawId);
             const isAnime = media.type === 'anime' || String(media.id).startsWith('anime-');
+            const isKDrama = media.type === 'kdrama' || String(media.id).startsWith('kdrama-') || media.genres?.includes('K-Drama');
 
             if (isIndian) {
               if (media.hindi_youtube_id) {
@@ -101,6 +102,14 @@ export default function MediaCard({ media }: MediaCardProps) {
               return (
                 <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-emerald-600/90 text-white shadow-md">
                   HINDI
+                </span>
+              );
+            }
+
+            if (isKDrama) {
+              return (
+                <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-rose-600/90 text-white shadow-md">
+                  {media.sub_or_dub === 'both' || media.sub_or_dub === 'dub' ? 'ENG DUB + SUB' : 'K-DRAMA SUB'}
                 </span>
               );
             }

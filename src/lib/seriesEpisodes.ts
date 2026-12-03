@@ -19,6 +19,20 @@ export const SERIES_SEASON_CONFIG: Record<string, { seasonCounts: number[]; defa
   'tv-111188': { seasonCounts: [10], defaultDuration: '50m' }, // Scam 1992
   'tv-132117': { seasonCounts: [8], defaultDuration: '55m' }, // Farzi
 
+  // K-Dramas (Complete Series)
+  'kdrama-93405': { seasonCounts: [9, 7, 6], defaultDuration: '60m' }, // Squid Game
+  'kdrama-99966': { seasonCounts: [12], defaultDuration: '66m' }, // All of Us Are Dead
+  'kdrama-136283': { seasonCounts: [16], defaultDuration: '50m' }, // The Glory
+  'kdrama-94796': { seasonCounts: [16], defaultDuration: '85m' }, // Crash Landing on You
+  'kdrama-117376': { seasonCounts: [20], defaultDuration: '85m' }, // Vincenzo
+  'kdrama-154825': { seasonCounts: [12], defaultDuration: '65m' }, // Business Proposal
+  'kdrama-96648': { seasonCounts: [10, 8, 8], defaultDuration: '52m' }, // Sweet Home
+  'kdrama-70593': { seasonCounts: [6, 6], defaultDuration: '55m' }, // Kingdom
+  'kdrama-131927': { seasonCounts: [8], defaultDuration: '52m' }, // My Name
+  'kdrama-135157': { seasonCounts: [20, 10], defaultDuration: '78m' }, // Alchemy of Souls
+  'kdrama-96162': { seasonCounts: [16], defaultDuration: '70m' }, // Itaewon Class
+  'kdrama-215720': { seasonCounts: [16], defaultDuration: '80m' }, // Queen of Tears
+
   // Anime
   'anime-38000': { seasonCounts: [26, 18, 11, 8], defaultDuration: '24m' }, // Demon Slayer
   'anime-5114': { seasonCounts: [64], defaultDuration: '24m' }, // Fullmetal Alchemist: Brotherhood
@@ -99,6 +113,18 @@ const TVMAZE_QUERY_OVERRIDES: Record<string, string> = {
   'cartoon-246': 'id:555', // Avatar: The Last Airbender (2005)
   'anime-21': 'id:1505', // One Piece (1999)
   'cartoon-888': 'id:1611', // Spider-Man: The Animated Series (1994)
+  'kdrama-93405': 'id:43687', // Squid Game
+  'kdrama-99966': 'id:47199', // All of Us Are Dead
+  'kdrama-136283': 'id:65502', // The Glory
+  'kdrama-94796': 'id:42756', // Crash Landing on You
+  'kdrama-117376': 'id:52656', // Vincenzo
+  'kdrama-154825': 'id:59755', // Business Proposal
+  'kdrama-96648': 'id:46570', // Sweet Home
+  'kdrama-70593': 'id:26153', // Kingdom (2019 Korean)
+  'kdrama-131927': 'id:57415', // My Name
+  'kdrama-135157': 'id:62248', // Alchemy of Souls
+  'kdrama-96162': 'id:45540', // Itaewon Class
+  'kdrama-215720': 'id:67633', // Queen of Tears
 };
 
 /**
