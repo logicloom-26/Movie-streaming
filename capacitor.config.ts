@@ -12,6 +12,8 @@ const config: CapacitorConfig = {
       'movie-streaming-pearl.vercel.app',
       '*.vercel.app',
       '*.vidlink.pro',
+      '*.vidfast.pro',
+      '*.vidfast.vc',
       '*.autoembed.me',
       '*.vidsrc.sh',
       '*.vidsrc.su',

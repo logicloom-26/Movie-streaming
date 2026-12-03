@@ -16,7 +16,7 @@ interface VideoPlayerProps {
   onNextEpisode?: () => void;
 }
 
-export type ServerType = 'youtube' | 'vidsrc_sh' | 'autoembed' | 'vidlink' | 'twoembed' | 'vidsrc_su';
+export type ServerType = 'youtube' | 'vidsrc_sh' | 'autoembed' | 'vidlink' | 'vidfast' | 'twoembed' | 'vidsrc_su';
 export type AdPhase = 'preroll' | 'playing' | 'midroll';
 export type AudioMode = 'sub' | 'dub';
 export type IndianAudioMode = 'hindi' | 'original';
@@ -224,6 +224,9 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
       : isSeries
         ? `https://vidlink.pro/tv/${rawId}/${seasonNum}/${episodeNum}?primaryColor=e50914&autoplay=false`
         : `https://vidlink.pro/movie/${rawId}?primaryColor=e50914&autoplay=false`,
+    vidfast: isSeries
+      ? `https://vidfast.pro/tv/${rawId}/${seasonNum}/${episodeNum}?autoPlay=false&theme=e50914`
+      : `https://vidfast.pro/movie/${rawId}?autoPlay=false&theme=e50914`,
     twoembed: isSeries
       ? `https://www.2embed.cc/embedtv/${rawId}&s=${seasonNum}&e=${episodeNum}`
       : `https://www.2embed.cc/embed/${rawId}`,
@@ -275,13 +278,13 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
       {/* Top Bar: Server Controls & Audio Dub Controls (only for content with dub available) */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 p-2.5 sm:p-3 rounded-2xl bg-neutral-900/90 border border-white/10 text-xs shadow-xl">
         {/* Left: Active Server Switcher (Horizontally scrollable on mobile) */}
-        <div className="flex items-center gap-2 text-neutral-200 font-bold overflow-hidden w-full sm:w-auto">
+        <div className="flex items-center gap-2 text-neutral-200 font-bold overflow-hidden min-w-0 flex-1">
           <div className="flex items-center gap-1.5 shrink-0 text-red-500">
             <Server className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             <span className="hidden sm:inline">Active Server:</span>
             <span className="sm:hidden text-[11px]">Server:</span>
           </div>
-          <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar py-0.5 flex-nowrap w-full">
+          <div className="flex items-center gap-1.5 overflow-x-auto hide-scrollbar py-0.5 flex-nowrap min-w-0 flex-1">
             {media.hindi_youtube_id ? (
               <>
                 <button
@@ -371,6 +374,16 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                   Server 2 (AutoEmbed HD)
                 </button>
                 <button
+                  onClick={() => handleServerChange('vidfast')}
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
+                    activeServer === 'vidfast'
+                      ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
+                      : 'bg-white/5 text-neutral-300 hover:bg-white/10'
+                  }`}
+                >
+                  Server 3 (VidFast Multi)
+                </button>
+                <button
                   onClick={() => handleServerChange('vidsrc_sh')}
                   className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'vidsrc_sh'
@@ -378,7 +391,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 3 (VidSrc Fast HD)
+                  Server 4 (VidSrc Fast HD)
                 </button>
                 <button
                   onClick={() => handleServerChange('twoembed')}
@@ -388,7 +401,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 4 (2Embed Multi)
+                  Server 5 (2Embed Multi)
                 </button>
                 <button
                   onClick={() => handleServerChange('vidsrc_su')}
@@ -398,7 +411,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 5 (VidSrc SU)
+                  Server 6 (VidSrc SU)
                 </button>
               </>
             ) : isAnime ? (
@@ -426,6 +439,16 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                   Server 2 (AutoEmbed HD)
                 </button>
                 <button
+                  onClick={() => handleServerChange('vidfast')}
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
+                    activeServer === 'vidfast'
+                      ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
+                      : 'bg-white/5 text-neutral-300 hover:bg-white/10'
+                  }`}
+                >
+                  Server 3 (VidFast Multi)
+                </button>
+                <button
                   onClick={() => handleServerChange('vidsrc_sh')}
                   className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'vidsrc_sh'
@@ -433,7 +456,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 3 (VidSrc Fast HD)
+                  Server 4 (VidSrc Fast HD)
                 </button>
                 <button
                   onClick={() => handleServerChange('twoembed')}
@@ -443,7 +466,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 4 (2Embed Multi)
+                  Server 5 (2Embed Multi)
                 </button>
                 <button
                   onClick={() => handleServerChange('vidsrc_su')}
@@ -453,7 +476,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 5 (VidSrc SU)
+                  Server 6 (VidSrc SU)
                 </button>
               </>
             ) : (
@@ -481,6 +504,16 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                   Server 2 (AutoEmbed HD)
                 </button>
                 <button
+                  onClick={() => handleServerChange('vidfast')}
+                  className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
+                    activeServer === 'vidfast'
+                      ? 'bg-red-600 text-white shadow-lg shadow-red-600/40'
+                      : 'bg-white/5 text-neutral-300 hover:bg-white/10'
+                  }`}
+                >
+                  Server 3 (VidFast Multi)
+                </button>
+                <button
                   onClick={() => handleServerChange('vidsrc_sh')}
                   className={`shrink-0 whitespace-nowrap px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-xl text-[11px] sm:text-xs font-medium transition-all ${
                     activeServer === 'vidsrc_sh'
@@ -488,7 +521,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 3 (VidSrc Fast HD)
+                  Server 4 (VidSrc Fast HD)
                 </button>
                 <button
                   onClick={() => handleServerChange('twoembed')}
@@ -498,7 +531,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 4 (2Embed Multi)
+                  Server 5 (2Embed Multi)
                 </button>
                 <button
                   onClick={() => handleServerChange('vidsrc_su')}
@@ -508,7 +541,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
                       : 'bg-white/5 text-neutral-300 hover:bg-white/10'
                   }`}
                 >
-                  Server 5 (VidSrc SU)
+                  Server 6 (VidSrc SU)
                 </button>
               </>
             )}
@@ -574,13 +607,13 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
             )
           ) : isKDrama ? (
             hasKDramaEnglishDub ? (
-              /* K-Drama with English Dub & Korean multi-audio inside player */
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-rose-500/35 text-[11px] font-bold text-rose-300 shadow-sm">
+              /* K-Drama with Multi-Audio mirrors (Korean default, English Dub selectable inside player when hosted) */
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-rose-500/35 text-[11px] font-bold text-rose-300 whitespace-nowrap shrink-0 shadow-sm">
                 <span>🇰🇷</span>
-                <span>ENG DUB + Korean (Select inside ⚙️)</span>
+                <span>KOR • Multi-Audio (⚙️ inside player)</span>
               </div>
             ) : (
-              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 text-[11px] text-neutral-300">
+              <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-black/60 border border-white/10 text-[11px] text-neutral-300 whitespace-nowrap shrink-0">
                 <span>🇰🇷</span>
                 <span>Korean (English Subs)</span>
               </div>
@@ -774,7 +807,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
             If video stops or shows an error, switch server instantly:
           </span>
         </div>
-        <div className="grid grid-cols-2 min-[480px]:grid-cols-5 sm:flex sm:flex-wrap items-center gap-1.5">
+        <div className="grid grid-cols-2 min-[480px]:grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5">
           <button
             onClick={() => handleServerChange('vidlink')}
             className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all text-center ${
@@ -794,6 +827,16 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
             }`}
           >
             🎬 AutoEmbed
+          </button>
+          <button
+            onClick={() => handleServerChange('vidfast')}
+            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all text-center ${
+              activeServer === 'vidfast'
+                ? 'bg-red-600 text-white shadow-md shadow-red-600/30'
+                : 'bg-white/5 text-neutral-300 hover:bg-white/10'
+            }`}
+          >
+            🚀 VidFast
           </button>
           <button
             onClick={() => handleServerChange('vidsrc_sh')}
@@ -817,7 +860,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
           </button>
           <button
             onClick={() => handleServerChange('vidsrc_su')}
-            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all text-center col-span-2 min-[480px]:col-span-1 sm:col-span-1 ${
+            className={`px-2.5 py-1.5 rounded-xl text-[11px] font-bold transition-all text-center ${
               activeServer === 'vidsrc_su'
                 ? 'bg-red-600 text-white shadow-md shadow-red-600/30'
                 : 'bg-white/5 text-neutral-300 hover:bg-white/10'
@@ -851,6 +894,21 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
           </span>
         </span>
       </div>
+
+      {/* Helpful Audio Notice for K-Dramas */}
+      {isKDrama && (
+        <div className="flex items-start gap-2.5 p-3 rounded-2xl bg-rose-500/10 border border-rose-500/25 text-neutral-200 text-xs shadow-lg">
+          <Info className="w-4 h-4 text-rose-400 flex-shrink-0 mt-0.5" />
+          <div className="space-y-1">
+            <p className="font-bold text-rose-300">
+              How to Switch to English Dub ({media.title})
+            </p>
+            <p className="text-[11px] text-neutral-300 leading-relaxed">
+              Free embed servers load the original <strong>Korean audio with English subtitles</strong> by default. To switch to an English-dubbed stream when available on a mirror: open the <strong>⚙️ Settings → Audio</strong> track menu inside the video player, or switch between <strong>VidLink 4K</strong>, <strong>AutoEmbed</strong>, <strong>VidFast</strong>, and <strong>2Embed</strong> (and check the server/mirror list inside the player).
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Helpful Audio Notice for South Indian Cinema */}
       {isSouthIndianPanIndia && (

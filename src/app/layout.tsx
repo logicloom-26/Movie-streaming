@@ -80,6 +80,8 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://vidlink.pro" />
         <link rel="preconnect" href="https://player.autoembed.me" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://player.autoembed.me" />
+        <link rel="preconnect" href="https://vidfast.pro" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://vidfast.pro" />
         <link rel="preconnect" href="https://vidsrc.sh" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://vidsrc.sh" />
       </head>

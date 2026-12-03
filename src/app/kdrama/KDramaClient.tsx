@@ -159,7 +159,7 @@ export default function KDramaClient({ initialItems }: KDramaClientProps) {
       <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs text-emerald-200">
         <Subtitles className="w-4 h-4 text-emerald-400 shrink-0" />
         <span>
-          <strong>English Dub Tip:</strong> For series marked <strong>ENG DUB + SUB</strong>, tap the player&rsquo;s <strong>⚙️ Settings / Audio</strong> icon on <strong>VidLink 4K</strong> or <strong>AutoEmbed</strong> to switch between <strong>English</strong> and <strong>Korean</strong> audio tracks.
+          <strong>Audio &amp; Dub Tip:</strong> Streams start in <strong>Korean audio with English subtitles</strong>. For series marked <strong>KOR • MULTI-AUDIO</strong>, check the player&rsquo;s <strong>⚙️ Settings → Audio</strong> track menu or switch between <strong>VidLink</strong>, <strong>AutoEmbed</strong>, <strong>VidFast</strong>, and <strong>2Embed</strong> for English-dubbed mirrors.
         </span>
       </div>
 

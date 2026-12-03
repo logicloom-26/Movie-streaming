@@ -109,7 +109,7 @@ export default function MediaCard({ media }: MediaCardProps) {
             if (isKDrama) {
               return (
                 <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase rounded bg-rose-600/90 text-white shadow-md">
-                  {media.sub_or_dub === 'both' || media.sub_or_dub === 'dub' ? 'ENG DUB + SUB' : 'K-DRAMA SUB'}
+                  {media.sub_or_dub === 'both' || media.sub_or_dub === 'dub' ? 'KOR • MULTI-AUDIO' : 'K-DRAMA SUB'}
                 </span>
               );
             }
