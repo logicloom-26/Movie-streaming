@@ -126,24 +126,24 @@ export default function Navbar() {
             : 'bg-gradient-to-b from-black/95 via-black/70 to-transparent py-3 sm:py-4'
         }`}
       >
-        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sm:gap-4">
+        <div className="max-w-[1400px] mx-auto px-3 sm:px-5 lg:px-6 flex items-center justify-between gap-2 sm:gap-3">
           {/* Brand Logo */}
           <Link href="/" className="flex items-center gap-2 group shrink-0">
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-red-600 via-red-500 to-rose-400 flex items-center justify-center shadow-lg shadow-red-600/30 group-hover:scale-105 transition-transform">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-red-600 via-red-500 to-rose-400 flex items-center justify-center shadow-lg shadow-red-600/30 group-hover:scale-105 transition-transform">
               <Play className="w-4 h-4 sm:w-5 sm:h-5 text-white fill-current ml-0.5" />
             </div>
             <div className="flex flex-col">
-              <span className="text-base sm:text-xl font-black tracking-tight bg-gradient-to-r from-white via-neutral-200 to-neutral-400 bg-clip-text text-transparent">
+              <span className="text-base sm:text-lg xl:text-xl font-black tracking-tight bg-gradient-to-r from-white via-neutral-200 to-neutral-400 bg-clip-text text-transparent whitespace-nowrap">
                 STREAM<span className="text-red-500">VERSE</span>
               </span>
-              <span className="hidden sm:block text-[10px] uppercase tracking-widest text-neutral-400 font-semibold -mt-1">
+              <span className="hidden xl:block text-[10px] uppercase tracking-widest text-neutral-400 font-semibold -mt-1 whitespace-nowrap">
                 Free Movies & Anime
               </span>
             </div>
           </Link>
 
           {/* Desktop Nav Links */}
-          <nav className="hidden md:flex items-center gap-1 lg:gap-2">
+          <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1.5">
             {navLinks.map(link => {
               const Icon = link.icon;
               const isActive = pathname === link.href;
@@ -152,21 +152,21 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   prefetch={true}
-                  className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs xl:text-[13px] font-medium whitespace-nowrap shrink-0 transition-all duration-200 ${
                     isActive
                       ? 'text-white bg-white/10 shadow-inner'
                       : 'text-neutral-300 hover:text-white hover:bg-white/5'
                   }`}
                 >
-                  <Icon className={`w-4 h-4 ${isActive ? 'text-red-500' : 'text-neutral-400'}`} />
-                  {link.label}
+                  <Icon className={`w-3.5 h-3.5 xl:w-4 xl:h-4 shrink-0 ${isActive ? 'text-red-500' : 'text-neutral-400'}`} />
+                  <span>{link.label}</span>
                 </Link>
               );
             })}
           </nav>
 
           {/* Right Section: Mobile Clean Controls & Desktop Search/Watchlist/Auth */}
-          <div className="flex items-center gap-1.5 sm:gap-2.5">
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
             {/* Desktop Search Form */}
             <form onSubmit={handleSearchSubmit} className="relative hidden md:block">
               <input
@@ -174,9 +174,9 @@ export default function Navbar() {
                 placeholder="Search anime, movies..."
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                className="w-40 lg:w-56 bg-white/5 border border-white/10 rounded-full py-1.5 pl-9 pr-4 text-xs text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:w-64 transition-all"
+                className="w-36 xl:w-48 bg-white/5 border border-white/10 rounded-full py-1.5 pl-8 pr-3 text-xs text-white placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:w-44 xl:focus:w-56 transition-all"
               />
-              <Search className="w-4 h-4 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
+              <Search className="w-3.5 h-3.5 text-neutral-400 absolute left-3 top-1/2 -translate-y-1/2" />
             </form>
 
             {/* Mobile Search Icon Toggle */}
@@ -196,13 +196,13 @@ export default function Navbar() {
             {/* Desktop Watchlist Button (On mobile, it's in the Bottom Navigation Bar) */}
             <Link
               href="/watchlist"
-              className="hidden md:flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-200 transition-colors relative"
+              className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-medium text-neutral-200 whitespace-nowrap shrink-0 transition-colors relative"
               title="My Saved Watchlist"
             >
-              <Bookmark className="w-4 h-4 text-red-400" />
-              <span className="hidden lg:inline">Watchlist</span>
+              <Bookmark className="w-3.5 h-3.5 text-red-400 shrink-0" />
+              <span className="hidden xl:inline">Watchlist</span>
               {watchlistCount > 0 && (
-                <span className="ml-1 px-1.5 py-0.5 text-[10px] font-bold bg-red-600 text-white rounded-full">
+                <span className="px-1.5 py-0.5 text-[10px] font-bold bg-red-600 text-white rounded-full">
                   {watchlistCount}
                 </span>
               )}
@@ -211,10 +211,10 @@ export default function Navbar() {
             {/* Request Movie / Suggestion Button */}
             <button
               onClick={() => setSuggestionModalOpen(true)}
-              className="flex items-center gap-1.5 p-2 sm:px-3 sm:py-1.5 rounded-xl bg-red-600/10 hover:bg-red-600/20 border border-red-500/30 text-xs font-semibold text-red-400 hover:text-red-300 transition-all cursor-pointer"
+              className="flex items-center gap-1.5 p-2 sm:px-2.5 sm:py-1.5 rounded-xl bg-red-600/10 hover:bg-red-600/20 border border-red-500/30 text-xs font-semibold text-red-400 hover:text-red-300 whitespace-nowrap shrink-0 transition-all cursor-pointer"
               title="Request a Movie or Series"
             >
-              <MessageSquarePlus className="w-4 h-4 text-red-500" />
+              <MessageSquarePlus className="w-4 h-4 text-red-500 shrink-0" />
               <span className="hidden sm:inline">Request</span>
             </button>
 
@@ -222,11 +222,11 @@ export default function Navbar() {
             {!isInsideApp && (
               <button
                 onClick={() => setInstallModalOpen(true)}
-                className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-emerald-500/30 text-xs font-semibold text-neutral-200 hover:text-white transition-all cursor-pointer shadow-sm"
+                className="hidden lg:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 border border-emerald-500/30 text-xs font-semibold text-neutral-200 hover:text-white whitespace-nowrap shrink-0 transition-all cursor-pointer shadow-sm"
                 title="Download StreamVerse App"
               >
-                <Smartphone className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Get App</span>
+                <Smartphone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                <span className="hidden xl:inline">Get App</span>
               </button>
             )}
 
@@ -235,7 +235,7 @@ export default function Navbar() {
               <div className="relative" ref={dropdownRef}>
                 <button
                   onClick={() => setProfileDropdownOpen(!profileDropdownOpen)}
-                  className="flex items-center gap-1.5 p-1 pl-1.5 pr-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 transition-colors"
+                  className="flex items-center gap-1.5 p-1 pl-1.5 pr-2 rounded-full bg-white/10 hover:bg-white/15 border border-white/10 shrink-0 transition-colors"
                 >
                   <div
                     className={`w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center text-[10px] sm:text-xs font-bold text-white shadow-inner ${
@@ -244,10 +244,10 @@ export default function Navbar() {
                   >
                     {getInitials(user.name)}
                   </div>
-                  <span className="hidden sm:inline text-xs font-medium text-white max-w-[80px] truncate">
+                  <span className="hidden xl:inline text-xs font-medium text-white max-w-[80px] truncate">
                     {user.name}
                   </span>
-                  <ChevronDown className="w-3 h-3 text-neutral-400" />
+                  <ChevronDown className="w-3 h-3 text-neutral-400 shrink-0" />
                 </button>
 
                 {/* Profile Dropdown */}
@@ -342,7 +342,7 @@ export default function Navbar() {
                 setMobileMenuOpen(!mobileMenuOpen);
                 if (mobileSearchOpen) setMobileSearchOpen(false);
               }}
-              className="md:hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-300 hover:text-white transition-colors"
+              className="lg:hidden p-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-neutral-300 hover:text-white transition-colors"
               aria-label="More Menu"
             >
               {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
@@ -351,7 +351,7 @@ export default function Navbar() {
         </div>
 
         {/* Mobile Horizontal Quick Category Bar */}
-        <div className="md:hidden flex items-center gap-1.5 overflow-x-auto hide-scrollbar px-3 py-1.5 bg-black/40 border-t border-white/5 backdrop-blur-md">
+        <div className="lg:hidden flex items-center gap-1.5 overflow-x-auto hide-scrollbar px-3 py-1.5 bg-black/40 border-t border-white/5 backdrop-blur-md">
           {navLinks.map(link => {
             const Icon = link.icon;
             const isActive = pathname === link.href;
