@@ -738,6 +738,38 @@ export const CURATED_CATALOG: MediaItem[] = [
   },
   // --- Indian Cinema (Movies) ---
   {
+    id: 'movie-1582770',
+    tmdb_id: 1582770,
+    title: 'Dhurandhar: The Revenge',
+    type: 'movie',
+    overview: 'Following the explosive events in Karachi, undercover operative Hamza Ali Mazari ascends inside the criminal hierarchy while confronting a deadlier geopolitical conspiracy to avenge the 26/11 attacks.',
+    poster_path: '/posters/dhurandhar-2.jpg',
+    backdrop_path: '/posters/dhurandhar-2-backdrop.jpg',
+    release_date: '2026',
+    vote_average: 8.5,
+    genres: ['Action', 'Thriller', 'Spy', 'Bollywood', 'Indian'],
+    duration: '3h 49m',
+    quality: '4K Ultra HD',
+    sub_or_dub: 'both',
+    stream_url: SAMPLE_STREAMS.hls_action,
+  },
+  {
+    id: 'movie-1291608',
+    tmdb_id: 1291608,
+    title: 'Dhurandhar',
+    type: 'movie',
+    overview: 'An undercover Indian intelligence operative infiltrates Karachi’s brutal criminal underworld and political syndicates to dismantle a sprawling terror nexus targeting India.',
+    poster_path: '/posters/dhurandhar-1.jpg',
+    backdrop_path: '/posters/dhurandhar-1-backdrop.jpg',
+    release_date: '2025',
+    vote_average: 8.3,
+    genres: ['Action', 'Thriller', 'Spy', 'Bollywood', 'Indian'],
+    duration: '3h 34m',
+    quality: '4K Ultra HD',
+    sub_or_dub: 'both',
+    stream_url: SAMPLE_STREAMS.hls_action,
+  },
+  {
     id: 'movie-579974',
     tmdb_id: 579974,
     title: 'RRR',
@@ -1660,7 +1692,7 @@ export async function getLiveAnime(limit = 24): Promise<MediaItem[]> {
 
 // Fetch all categories for homepage
 export async function getFeaturedMedia(): Promise<MediaItem> {
-  return CURATED_CATALOG[0]; // Dune: Part Two as hero
+  return CURATED_CATALOG.find(item => item.id === 'movie-1582770') || CURATED_CATALOG[0];
 }
 
 export async function getTrendingMovies(): Promise<MediaItem[]> {
