@@ -62,11 +62,6 @@ export default function AdGate({
     `
     : '';
 
-  // Safe ad opener: disabled by default to prevent rogue popunder tabs
-  const triggerAdTabOnce = () => {
-    return;
-  };
-
   // Countdown timer
   useEffect(() => {
     if (timeLeft <= 0) {
@@ -90,10 +85,6 @@ export default function AdGate({
 
   const handleSkipClick = () => {
     onComplete();
-  };
-
-  const handleSponsorClick = () => {
-    triggerAdTabOnce();
   };
 
   const progressPercent = ((durationSeconds - timeLeft) / durationSeconds) * 100;
@@ -143,17 +134,31 @@ export default function AdGate({
             className="relative group p-1 sm:p-2 rounded-2xl bg-neutral-900/90 border border-white/10 shadow-2xl overflow-hidden max-w-full transition-all flex items-center justify-center"
             title="Sponsor presentation"
           >
-            <div className="flex items-center justify-center max-w-full overflow-hidden origin-center scale-[0.42] min-[400px]:scale-[0.52] sm:scale-[0.8] md:scale-100 -my-6 min-[400px]:-my-5 sm:-my-2 md:my-0">
-              <iframe
-                title="adsterra-preroll-ad"
-                srcDoc={iframeHtml}
-                width={bannerWidth}
-                height={bannerHeight}
-                scrolling="no"
-                frameBorder="0"
-                className="rounded-xl"
-                sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
-              />
+            <div
+              className={
+                isSquare
+                  ? 'w-[138px] h-[115px] min-[400px]:w-[150px] min-[400px]:h-[125px] sm:w-[240px] sm:h-[200px] md:w-[300px] md:h-[250px] flex items-center justify-center overflow-hidden'
+                  : 'flex items-center justify-center max-w-full overflow-hidden'
+              }
+            >
+              <div
+                className={
+                  isSquare
+                    ? 'flex items-center justify-center shrink-0 origin-center scale-[0.46] min-[400px]:scale-50 sm:scale-[0.8] md:scale-100'
+                    : 'flex items-center justify-center shrink-0 origin-center scale-[0.42] min-[400px]:scale-[0.52] sm:scale-[0.8] md:scale-100 -my-6 min-[400px]:-my-5 sm:-my-2 md:my-0'
+                }
+              >
+                <iframe
+                  title="adsterra-preroll-ad"
+                  srcDoc={iframeHtml}
+                  width={bannerWidth}
+                  height={bannerHeight}
+                  scrolling="no"
+                  frameBorder="0"
+                  className="rounded-xl"
+                  sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-popups-to-escape-sandbox"
+                />
+              </div>
             </div>
           </div>
         ) : (
@@ -164,16 +169,18 @@ export default function AdGate({
           </div>
         )}
 
-        {/* Sponsor Action Button */}
+        {/* Sponsor Action Button (Explicit user tap opens Direct Smartlink cleanly) */}
         {targetUrl && (
           <div className="flex flex-col items-center gap-1">
-            <button
-              onClick={handleSponsorClick}
+            <a
+              href={targetUrl}
+              target="_blank"
+              rel="noopener noreferrer"
               className="flex items-center gap-1.5 px-4 py-1.5 sm:px-6 sm:py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-[11px] sm:text-xs font-bold transition-all hover:scale-105 active:scale-95 shadow-xl shadow-red-600/30 cursor-pointer"
             >
               <span>Visit Sponsor</span>
               <ExternalLink className="w-3 h-3" />
-            </button>
+            </a>
             <span className="hidden sm:inline text-[11px] text-neutral-400">
               Supports free streaming on StreamVerse
             </span>

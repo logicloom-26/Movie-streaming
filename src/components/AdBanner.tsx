@@ -5,20 +5,33 @@ import { DollarSign, ExternalLink, ShieldCheck } from 'lucide-react';
 import { ADS_CONFIG } from '@/lib/ads';
 
 interface AdBannerProps {
-  format?: 'leaderboard' | 'rectangle';
+  format?: 'auto' | 'leaderboard' | 'rectangle';
   className?: string;
   adKey?: string; // Optional manual override for Adsterra key
 }
 
 export default function AdBanner({
-  format = 'leaderboard',
+  format = 'auto',
   className = '',
   adKey,
 }: AdBannerProps) {
   const [mounted, setMounted] = useState(false);
+  const [isMobileViewport, setIsMobileViewport] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const isLeaderboard = format === 'leaderboard';
+  useEffect(() => {
+    setMounted(true);
+    const updateViewport = () => {
+      const nextIsMobile = window.innerWidth < 768;
+      setIsMobileViewport(prev => (prev === nextIsMobile ? prev : nextIsMobile));
+    };
+    updateViewport();
+    window.addEventListener('resize', updateViewport);
+    return () => window.removeEventListener('resize', updateViewport);
+  }, []);
+
+  const isLeaderboard =
+    format === 'leaderboard' || (format === 'auto' && !isMobileViewport);
   const width = isLeaderboard ? 728 : 300;
   const height = isLeaderboard ? 90 : 250;
 
@@ -33,15 +46,15 @@ export default function AdBanner({
     ? ADS_CONFIG.adsterra.banner728x90Src || `//www.highperformanceformat.com/${activeKey}/invoke.js`
     : ADS_CONFIG.adsterra.banner300x250Src || `//www.highperformanceformat.com/${activeKey}/invoke.js`;
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
   if (!mounted) {
     return (
       <div
         className={`w-full flex items-center justify-center rounded-xl bg-neutral-900/40 border border-white/5 ${
-          isLeaderboard ? 'min-h-[90px]' : 'min-h-[250px]'
+          format === 'rectangle'
+            ? 'min-h-[250px]'
+            : format === 'leaderboard'
+              ? 'min-h-[90px]'
+              : 'min-h-[250px] md:min-h-[90px]'
         } ${className}`}
       />
     );
@@ -78,7 +91,8 @@ export default function AdBanner({
         <div className="max-w-full overflow-hidden flex justify-center items-center">
           <div className={isLeaderboard ? "flex justify-center origin-center scale-[0.45] min-[400px]:scale-[0.52] sm:scale-[0.75] md:scale-100 -my-6 sm:-my-2 md:my-0" : "flex justify-center"}>
             <iframe
-              title={`ad-banner-${format}`}
+              key={`${activeKey}-${width}x${height}`}
+              title={`ad-banner-${isLeaderboard ? 'leaderboard' : 'rectangle'}`}
               srcDoc={iframeHtml}
               width={width}
               height={height}

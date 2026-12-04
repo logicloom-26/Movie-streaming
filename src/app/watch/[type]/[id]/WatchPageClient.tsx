@@ -150,7 +150,7 @@ export default function WatchPageClient({
       </div>
 
       {/* Monetization Ad Banner below player */}
-      <AdBanner format="leaderboard" />
+      <AdBanner format="auto" />
 
       {/* Episode Selector (If series / anime / cartoon with multiple episodes) */}
       {isSeries && (
