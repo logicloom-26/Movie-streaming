@@ -744,7 +744,7 @@ export const CURATED_CATALOG: MediaItem[] = [
     type: 'movie',
     overview: 'Following the explosive events in Karachi, undercover operative Hamza Ali Mazari ascends inside the criminal hierarchy while confronting a deadlier geopolitical conspiracy to avenge the 26/11 attacks.',
     poster_path: '/posters/dhurandhar-2.jpg',
-    backdrop_path: '/posters/dhurandhar-2-backdrop.jpg',
+    backdrop_path: '/posters/dhurandhar-2-hero.jpg',
     release_date: '2026',
     vote_average: 8.5,
     genres: ['Action', 'Thriller', 'Spy', 'Bollywood', 'Indian'],
