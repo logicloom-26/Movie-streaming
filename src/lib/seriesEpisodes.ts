@@ -2,7 +2,15 @@ import { Episode, MediaItem } from '@/types';
 
 // Exact season breakdown for all curated TV series, Anime, and Cartoons
 // Format: [season1_count, season2_count, season3_count, ...]
-export const SERIES_SEASON_CONFIG: Record<string, { seasonCounts: number[]; defaultDuration: string; titlePrefix?: string }> = {
+export const SERIES_SEASON_CONFIG: Record<
+  string,
+  {
+    seasonCounts: number[];
+    defaultDuration: string;
+    titlePrefix?: string;
+    seasonNames?: string[];
+  }
+> = {
   // Hollywood & International TV Shows
   'tv-66732': { seasonCounts: [8, 9, 8, 9], defaultDuration: '55m', titlePrefix: 'Chapter' }, // Stranger Things (S1:8, S2:9, S3:8, S4:9)
   'tv-1396': { seasonCounts: [7, 13, 13, 13, 16], defaultDuration: '47m' }, // Breaking Bad
@@ -37,11 +45,41 @@ export const SERIES_SEASON_CONFIG: Record<string, { seasonCounts: number[]; defa
   'anime-38000': { seasonCounts: [26, 18, 11, 8], defaultDuration: '24m' }, // Demon Slayer
   'anime-5114': { seasonCounts: [64], defaultDuration: '25m' }, // Fullmetal Alchemist: Brotherhood
   'anime-16498': { seasonCounts: [25, 12, 22, 30], defaultDuration: '24m' }, // Attack on Titan
-  'anime-21': { seasonCounts: [61, 16, 15, 13, 13, 22, 33, 35, 73, 45, 26, 14, 100, 58, 62, 50, 118, 32, 14, 195], defaultDuration: '24m' }, // One Piece
+  'anime-21': {
+    seasonCounts: [61, 16, 15, 38, 13, 52, 33, 35, 73, 45, 26, 14, 35, 60, 58, 51, 121, 36, 109, 197, 67],
+    seasonNames: [
+      'East Blue',
+      'Grand Line',
+      'Drum Island',
+      'Alabasta',
+      'TV Original',
+      'Skypiea',
+      'Long Ring Long Land',
+      'Water Seven',
+      'Enies Lobby',
+      'Thriller Bark',
+      'Sabaody Archipelago',
+      'Amazon Lily',
+      'Impel Down',
+      'Marineford',
+      'Fish-Man Island',
+      'Punk Hazard',
+      'Dressrosa',
+      'Zou',
+      'Whole Cake Island',
+      'Wano Country',
+      'Egghead Island',
+      'Elbaph',
+    ],
+    defaultDuration: '24m',
+  }, // One Piece (exact 22 story arc seasons)
   'anime-40748': { seasonCounts: [24, 23], defaultDuration: '24m' }, // Jujutsu Kaisen
   'anime-52299': { seasonCounts: [12, 13], defaultDuration: '24m' }, // Solo Leveling
   'anime-1535': { seasonCounts: [37], defaultDuration: '23m' }, // Death Note
-  'anime-1735': { seasonCounts: [32, 21, 18, 17, 24, 31, 8, 24, 21, 25, 21, 33, 20, 25, 28, 13, 11, 21, 20, 21], defaultDuration: '23m' }, // Naruto Shippuden
+  'anime-1735': {
+    seasonCounts: [32, 21, 18, 17, 24, 31, 8, 24, 21, 25, 21, 33, 20, 25, 28, 13, 11, 21, 20, 21, 79],
+    defaultDuration: '23m',
+  }, // Naruto Shippuden (500 eps across 21 seasons)
   'anime-44511': { seasonCounts: [12], defaultDuration: '25m' }, // Chainsaw Man
 
   // Cartoons
@@ -75,6 +113,14 @@ export function getSeasonEpisodeCount(seriesId: string, seasonNumber: number): n
 }
 
 /**
+ * Get display label for a season (includes story arc name if configured, e.g. One Piece)
+ */
+export function getSeasonDisplayName(seriesId: string, seasonNumber: number): string {
+  const arcName = SERIES_SEASON_CONFIG[seriesId]?.seasonNames?.[seasonNumber - 1];
+  return arcName ? `Season ${seasonNumber}: ${arcName}` : `Season ${seasonNumber}`;
+}
+
+/**
  * Get default duration for a series
  */
 export function getSeriesDefaultDuration(seriesId: string, fallback?: string): string {
@@ -96,10 +142,20 @@ export function generateSeasonEpisodes(media: MediaItem, seasonNumber: number): 
   const config = SERIES_SEASON_CONFIG[mediaIdStr];
   const prefix = config?.titlePrefix || 'Episode';
 
+  let absoluteOffset = 0;
+  if (config?.seasonCounts && (mediaIdStr === 'anime-21' || mediaIdStr === 'anime-1735')) {
+    for (let s = 0; s < seasonNumber - 1 && s < config.seasonCounts.length; s++) {
+      absoluteOffset += config.seasonCounts[s];
+    }
+  }
+
   return Array.from({ length: count }, (_, i) => ({
     id: `${mediaIdStr}-s${seasonNumber}-ep-${i + 1}`,
     episode_number: i + 1,
     season_number: seasonNumber,
+    ...(absoluteOffset > 0 || mediaIdStr === 'anime-21' || mediaIdStr === 'anime-1735'
+      ? { absolute_episode_number: absoluteOffset + i + 1 }
+      : {}),
     title: `${prefix} ${i + 1}`,
     duration: duration,
     overview: `${media.title} - Season ${seasonNumber}, Episode ${i + 1}`,
@@ -218,15 +274,45 @@ export async function fetchSeriesEpisodesFromAPI(media: MediaItem): Promise<Epis
       const rawEpisodes = Array.isArray(data) ? data : data?._embedded?.episodes;
 
       if (Array.isArray(rawEpisodes) && rawEpisodes.length > 0) {
-        const episodes: Episode[] = rawEpisodes.map((ep: any) => ({
-          id: `${cacheKey}-s${ep.season}-ep-${ep.number}`,
-          episode_number: ep.number,
-          season_number: ep.season,
-          title: ep.name || `Episode ${ep.number}`,
-          overview: ep.summary ? ep.summary.replace(/<[^>]*>/g, '').trim() : `${media.title} - Season ${ep.season}, Episode ${ep.number}`,
-          duration: normalizeEpisodeDuration(ep.runtime, cacheKey, isAnime, aniListMinutes, media.duration),
-          still_path: ep.image?.original || ep.image?.medium || media.backdrop_path || media.poster_path,
-        }));
+        const configCounts = SERIES_SEASON_CONFIG[cacheKey]?.seasonCounts;
+        const usesYearSeasons = rawEpisodes.some((ep: any) => typeof ep.season === 'number' && ep.season >= 1900);
+
+        let mappedSeasonIdx = 0;
+        let mappedEpInSeason = 0;
+        let remainingInSeason = configCounts?.[0] ?? 50;
+
+        const episodes: Episode[] = rawEpisodes.map((ep: any, idx: number) => {
+          let seasonNum = ep.season || 1;
+          let epNum = ep.number || idx + 1;
+          let absEpNum: number | undefined;
+
+          if (usesYearSeasons && configCounts && configCounts.length > 0) {
+            if (remainingInSeason <= 0) {
+              mappedSeasonIdx++;
+              mappedEpInSeason = 0;
+              remainingInSeason =
+                mappedSeasonIdx < configCounts.length
+                  ? configCounts[mappedSeasonIdx]
+                  : Number.MAX_SAFE_INTEGER;
+            }
+            mappedEpInSeason++;
+            remainingInSeason--;
+            seasonNum = mappedSeasonIdx + 1;
+            epNum = mappedEpInSeason;
+            absEpNum = idx + 1;
+          }
+
+          return {
+            id: `${cacheKey}-s${seasonNum}-ep-${epNum}`,
+            episode_number: epNum,
+            season_number: seasonNum,
+            ...(absEpNum ? { absolute_episode_number: absEpNum } : {}),
+            title: ep.name || `Episode ${epNum}`,
+            overview: ep.summary ? ep.summary.replace(/<[^>]*>/g, '').trim() : `${media.title} - Season ${seasonNum}, Episode ${epNum}`,
+            duration: normalizeEpisodeDuration(ep.runtime, cacheKey, isAnime, aniListMinutes, media.duration),
+            still_path: ep.image?.original || ep.image?.medium || media.backdrop_path || media.poster_path,
+          };
+        });
 
         episodesCache.set(cacheKey, episodes);
         return episodes;

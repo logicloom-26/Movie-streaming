@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Play } from 'lucide-react';
 import { Episode, MediaItem } from '@/types';
-import { generateSeasonEpisodes, getSeasonEpisodeCount, getSeriesDefaultDuration } from '@/lib/seriesEpisodes';
+import { generateSeasonEpisodes, getSeasonDisplayName } from '@/lib/seriesEpisodes';
 
 interface EpisodeSelectorProps {
   media?: MediaItem;
@@ -91,7 +91,7 @@ export default function EpisodeSelector({
             >
               {Array.from({ length: totalSeasons }, (_, i) => (
                 <option key={i + 1} value={i + 1}>
-                  Season {i + 1}
+                  {getSeasonDisplayName(String(media?.id || ''), i + 1)}
                 </option>
               ))}
             </select>
@@ -149,6 +149,9 @@ export default function EpisodeSelector({
                 <div className="flex items-center justify-between gap-1">
                   <span className={`text-[11px] font-bold ${isSelected ? 'text-red-400' : 'text-neutral-400'}`}>
                     EP {ep.episode_number}
+                    {ep.absolute_episode_number && ep.absolute_episode_number !== ep.episode_number
+                      ? ` (#${ep.absolute_episode_number})`
+                      : ''}
                   </span>
                   {ep.duration && (
                     <span className="text-[10px] text-neutral-500 font-medium">{ep.duration}</span>

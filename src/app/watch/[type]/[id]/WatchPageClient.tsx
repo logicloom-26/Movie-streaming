@@ -160,7 +160,10 @@ export default function WatchPageClient({
             episodes={episodes}
             currentEpisode={currentEpisode}
             onSelectEpisode={handleSelectEpisode}
-            totalSeasons={media.seasons_count || 1}
+            totalSeasons={Math.max(
+              media.seasons_count || 1,
+              ...episodes.map(e => e.season_number || 1)
+            )}
           />
         </div>
       )}

@@ -42,6 +42,8 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
   const isSeries = media.type !== 'movie';
   const seasonNum = currentEpisode?.season_number || 1;
   const episodeNum = currentEpisode?.episode_number || 1;
+  const absoluteEpNum = currentEpisode?.absolute_episode_number || episodeNum;
+  const tmdbEpNum = String(media.id) === 'anime-21' ? absoluteEpNum : episodeNum;
 
   // Detect Indian and Bollywood Content accurately
   const isIndian = Boolean(
@@ -214,24 +216,24 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
       ? `https://www.youtube.com/embed/${media.hindi_youtube_id}?autoplay=1&rel=0`
       : '',
     vidsrc_sh: isSeries
-      ? `https://vidsrc.sh/embed/tv?tmdb=${rawId}&season=${seasonNum}&episode=${episodeNum}`
+      ? `https://vidsrc.sh/embed/tv?tmdb=${rawId}&season=${seasonNum}&episode=${tmdbEpNum}`
       : `https://vidsrc.sh/embed/movie?tmdb=${rawId}`,
     autoembed: isSeries
-      ? `https://player.autoembed.me/embed/tv/${rawId}/${seasonNum}/${episodeNum}`
+      ? `https://player.autoembed.me/embed/tv/${rawId}/${seasonNum}/${tmdbEpNum}`
       : `https://player.autoembed.me/embed/movie/${rawId}`,
     vidlink: isAnime && malId
-      ? `https://vidlink.pro/anime/${malId}/${episodeNum}/${audioMode}?primaryColor=e50914&autoplay=false`
+      ? `https://vidlink.pro/anime/${malId}/${absoluteEpNum}/${audioMode}?primaryColor=e50914&autoplay=false`
       : isSeries
-        ? `https://vidlink.pro/tv/${rawId}/${seasonNum}/${episodeNum}?primaryColor=e50914&autoplay=false`
+        ? `https://vidlink.pro/tv/${rawId}/${seasonNum}/${tmdbEpNum}?primaryColor=e50914&autoplay=false`
         : `https://vidlink.pro/movie/${rawId}?primaryColor=e50914&autoplay=false`,
     vidfast: isSeries
-      ? `https://vidfast.pro/tv/${rawId}/${seasonNum}/${episodeNum}?autoPlay=false&theme=e50914`
+      ? `https://vidfast.pro/tv/${rawId}/${seasonNum}/${tmdbEpNum}?autoPlay=false&theme=e50914`
       : `https://vidfast.pro/movie/${rawId}?autoPlay=false&theme=e50914`,
     twoembed: isSeries
-      ? `https://www.2embed.cc/embedtv/${rawId}&s=${seasonNum}&e=${episodeNum}`
+      ? `https://www.2embed.cc/embedtv/${rawId}&s=${seasonNum}&e=${tmdbEpNum}`
       : `https://www.2embed.cc/embed/${rawId}`,
     vidsrc_su: isSeries
-      ? `https://vidsrc.su/embed/tv/${rawId}/${seasonNum}/${episodeNum}`
+      ? `https://vidsrc.su/embed/tv/${rawId}/${seasonNum}/${tmdbEpNum}`
       : `https://vidsrc.su/embed/movie/${rawId}`,
   };
 

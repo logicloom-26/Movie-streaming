@@ -4,6 +4,7 @@ export interface Episode {
   id: number | string;
   episode_number: number;
   season_number?: number;
+  absolute_episode_number?: number;
   title: string;
   overview?: string;
   still_path?: string;
