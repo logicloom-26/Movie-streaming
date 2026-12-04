@@ -39,9 +39,9 @@ export default function HeroBanner({ media }: HeroBannerProps) {
           className="w-full h-full object-cover object-center scale-100 transform transition-transform duration-1000 ease-out hover:scale-105"
         />
         {/* Multi-layered Cinematic Gradients */}
-        <div className="absolute inset-0 bg-gradient-to-t from-[#08090d] via-[#08090d]/70 via-40% to-transparent" />
-        <div className="absolute inset-0 bg-gradient-to-r from-[#08090d] via-[#08090d]/90 via-35% to-transparent w-full lg:w-3/4" />
-        <div className="absolute inset-0 bg-gradient-to-b from-[#08090d]/80 via-transparent to-transparent h-36" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#08090d] via-[#08090d]/65 via-35% to-transparent" />
+        <div className="hidden md:block absolute inset-0 bg-gradient-to-r from-[#08090d] via-[#08090d]/80 via-30% to-transparent w-3/4" />
+        <div className="absolute inset-0 bg-gradient-to-b from-[#08090d]/65 via-transparent to-transparent h-20 sm:h-28" />
       </div>
 
       {/* Content Container */}
