@@ -23,7 +23,11 @@ function PageViewTracker({ gaId }: { gaId: string }) {
 
     const sendPageView = () => {
       if (typeof window.gtag !== 'function') return false;
-      window.gtag('config', gaId, { page_path: url });
+      window.gtag('event', 'page_view', {
+        page_path: url,
+        page_title: document.title,
+        page_location: window.location.href,
+      });
       lastTrackedPath.current = url;
       return true;
     };
@@ -48,7 +52,7 @@ function PageViewTracker({ gaId }: { gaId: string }) {
 }
 
 export default function GoogleAnalytics() {
-  const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim();
+  const gaId = process.env.NEXT_PUBLIC_GA_ID?.trim() || 'G-HCC2RDQ54F';
 
   if (!gaId) {
     return null;
