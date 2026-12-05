@@ -40,6 +40,7 @@ export const SERIES_SEASON_CONFIG: Record<
   'kdrama-135157': { seasonCounts: [20, 10], defaultDuration: '78m' }, // Alchemy of Souls
   'kdrama-96162': { seasonCounts: [16], defaultDuration: '70m' }, // Itaewon Class
   'kdrama-215720': { seasonCounts: [16], defaultDuration: '80m' }, // Queen of Tears
+  'kdrama-256226': { seasonCounts: [12], defaultDuration: '64m' }, // Dear X
 
   // Anime (real per-episode lengths verified via AniList, without TV commercial slots)
   'anime-38000': { seasonCounts: [26, 18, 11, 8], defaultDuration: '24m' }, // Demon Slayer
@@ -181,6 +182,7 @@ const TVMAZE_QUERY_OVERRIDES: Record<string, string> = {
   'kdrama-135157': 'id:62248', // Alchemy of Souls
   'kdrama-96162': 'id:45540', // Itaewon Class
   'kdrama-215720': 'id:67633', // Queen of Tears
+  'kdrama-256226': 'id:86342', // Dear X
 };
 
 /**
