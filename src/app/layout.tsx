@@ -6,6 +6,7 @@ import Footer from '@/components/Footer';
 import AdProvider from '@/components/AdProvider';
 import PWAProvider from '@/components/PWAProvider';
 import InstallAppBanner from '@/components/InstallAppBanner';
+import GoogleAnalytics from '@/components/GoogleAnalytics';
 
 export const viewport: Viewport = {
   themeColor: '#08090d',
@@ -86,6 +87,7 @@ export default function RootLayout({
         <link rel="dns-prefetch" href="https://vidsrc.sh" />
       </head>
       <body className="min-h-screen bg-[#08090d] text-neutral-100 flex flex-col selection:bg-red-600 selection:text-white overflow-x-hidden">
+        <GoogleAnalytics />
         <PWAProvider>
           <AdProvider>
             <Navbar />
