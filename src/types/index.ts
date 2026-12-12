@@ -30,6 +30,7 @@ export interface MediaItem {
   status?: string;
   quality?: string;
   sub_or_dub?: 'sub' | 'dub' | 'both';
+  mcu_phase?: 'Phase 1' | 'Phase 2' | 'Phase 3' | 'Phase 4' | 'Phase 5' | 'Multiverse';
   episodes?: Episode[];
   stream_url?: string; // Direct HLS or mp4 sample stream
   trailer_url?: string;

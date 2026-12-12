@@ -129,6 +129,14 @@ export default function MediaCard({ media }: MediaCardProps) {
               );
             }
 
+            if (media.mcu_phase) {
+              return (
+                <span className="px-1.5 py-0.5 text-[9px] font-extrabold uppercase rounded bg-red-600/90 text-white shadow-md">
+                  {media.mcu_phase}
+                </span>
+              );
+            }
+
             return null;
           })()}
         </div>

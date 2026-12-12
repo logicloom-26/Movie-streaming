@@ -61,7 +61,7 @@ export default async function HomePage() {
           title="Marvel Cinematic Universe"
           items={marvel}
           iconType="movie"
-          viewAllHref="/movies?filter=marvel"
+          viewAllHref="/marvel"
         />
 
         <MediaRow

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
   Film, Tv, Flame, Clapperboard, Bookmark, Search, Play, Sparkles, Menu, X,
-  User as UserIcon, LogOut, History, ChevronDown, MessageSquarePlus, Crown, Smartphone, Download, Heart
+  User as UserIcon, LogOut, History, ChevronDown, MessageSquarePlus, Crown, Smartphone, Download, Heart, Shield
 } from 'lucide-react';
 import { getWatchlist, getWatchHistory } from '@/lib/storage';
 import { getCurrentUser, logoutUser, getInitials } from '@/lib/auth';
@@ -111,6 +111,7 @@ export default function Navbar() {
     { label: 'Home', href: '/', icon: Flame },
     { label: 'Movies', href: '/movies', icon: Clapperboard },
     { label: 'Indian', href: '/indian', icon: Crown },
+    { label: 'Marvel', href: '/marvel', icon: Shield },
     { label: 'Series', href: '/series', icon: Tv },
     { label: 'K-Drama', href: '/kdrama', icon: Heart },
     { label: 'Anime', href: '/anime', icon: Sparkles },
@@ -152,7 +153,7 @@ export default function Navbar() {
                   key={link.href}
                   href={link.href}
                   prefetch={true}
-                  className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs xl:text-[13px] font-medium whitespace-nowrap shrink-0 transition-all duration-200 ${
+                  className={`flex items-center gap-1.5 px-2 xl:px-2.5 py-1.5 rounded-lg text-xs xl:text-[13px] font-medium whitespace-nowrap shrink-0 transition-all duration-200 ${
                     isActive
                       ? 'text-white bg-white/10 shadow-inner'
                       : 'text-neutral-300 hover:text-white hover:bg-white/5'

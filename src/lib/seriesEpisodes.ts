@@ -18,6 +18,18 @@ export const SERIES_SEASON_CONFIG: Record<
   'tv-100088': { seasonCounts: [9, 7], defaultDuration: '60m' }, // The Last of Us
   'tv-76479': { seasonCounts: [8, 8, 8, 8], defaultDuration: '60m' }, // The Boys
   'tv-84958': { seasonCounts: [6, 6], defaultDuration: '50m' }, // Loki
+  // Marvel Cinematic Universe Series (Phase 4 & Phase 5)
+  'tv-85271': { seasonCounts: [9], defaultDuration: '36m' }, // WandaVision
+  'tv-88396': { seasonCounts: [6], defaultDuration: '50m' }, // The Falcon and the Winter Soldier
+  'tv-91363': { seasonCounts: [9, 9, 8], defaultDuration: '31m' }, // What If...?
+  'tv-88329': { seasonCounts: [6], defaultDuration: '48m' }, // Hawkeye
+  'tv-92749': { seasonCounts: [6], defaultDuration: '50m' }, // Moon Knight
+  'tv-92782': { seasonCounts: [6], defaultDuration: '46m' }, // Ms. Marvel
+  'tv-92783': { seasonCounts: [9], defaultDuration: '33m' }, // She-Hulk: Attorney at Law
+  'tv-114472': { seasonCounts: [6], defaultDuration: '44m' }, // Secret Invasion
+  'tv-122226': { seasonCounts: [5], defaultDuration: '41m' }, // Echo
+  'tv-138501': { seasonCounts: [9], defaultDuration: '40m' }, // Agatha All Along
+  'tv-202555': { seasonCounts: [9], defaultDuration: '48m' }, // Daredevil: Born Again
 
   // Indian Prestige Series
   'tv-84105': { seasonCounts: [9, 10, 10], defaultDuration: '55m' }, // Mirzapur
@@ -183,6 +195,18 @@ const TVMAZE_QUERY_OVERRIDES: Record<string, string> = {
   'kdrama-96162': 'id:45540', // Itaewon Class
   'kdrama-215720': 'id:67633', // Queen of Tears
   'kdrama-256226': 'id:86342', // Dear X
+  // Marvel MCU Series
+  'tv-85271': 'id:41748', // WandaVision
+  'tv-88396': 'id:41749', // The Falcon and the Winter Soldier
+  'tv-91363': 'id:41750', // What If...?
+  'tv-88329': 'id:43102', // Hawkeye
+  'tv-92749': 'id:43518', // Moon Knight
+  'tv-92782': 'id:43519', // Ms. Marvel
+  'tv-92783': 'id:43517', // She-Hulk: Attorney at Law
+  'tv-114472': 'id:52352', // Secret Invasion
+  'tv-122226': 'id:58950', // Echo
+  'tv-138501': 'id:58948', // Agatha All Along
+  'tv-202555': 'id:63234', // Daredevil: Born Again
 };
 
 /**

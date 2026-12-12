@@ -1,9 +1,10 @@
 'use client';
 
 import React, { useMemo, useState, useEffect } from 'react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import MediaCard from '@/components/MediaCard';
-import { Clapperboard, Sparkles } from 'lucide-react';
+import { Clapperboard, Sparkles, ArrowRight } from 'lucide-react';
 import { MediaItem } from '@/types';
 
 type MovieFilter = 'all' | 'marvel' | 'indian' | 'hollywood';
@@ -82,6 +83,18 @@ export default function MoviesClient({ initialMovies }: { initialMovies: MediaIt
           <MediaCard key={movie.id} media={movie} />
         ))}
       </div>
+
+      {filter === 'marvel' && (
+        <div className="flex items-center justify-center pt-2">
+          <Link
+            href="/marvel"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold transition-all shadow-lg shadow-red-600/30"
+          >
+            <span>Browse Full Phase-Wise MCU Hub (Movies + Disney+ Series)</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+      )}
     </div>
   );
 }
