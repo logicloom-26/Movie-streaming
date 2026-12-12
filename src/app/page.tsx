@@ -11,6 +11,7 @@ import {
   getTopCartoons,
   getLiveAnime,
   getIndianContent,
+  getMarvelContent,
 } from '@/lib/api';
 import { testMongoConnection } from '@/lib/mongodb';
 
@@ -21,7 +22,7 @@ export default async function HomePage() {
     testMongoConnection().catch(() => {});
   }
 
-  const [featured, movies, series, kdramas, cartoons, anime, indian] = await Promise.all([
+  const [featured, movies, series, kdramas, cartoons, anime, indian, marvel] = await Promise.all([
     getFeaturedMedia(),
     getTrendingMovies(),
     getTrendingSeries(),
@@ -29,6 +30,7 @@ export default async function HomePage() {
     getTopCartoons(),
     getLiveAnime(15),
     getIndianContent(),
+    getMarvelContent(),
   ]);
 
   return (
@@ -53,6 +55,13 @@ export default async function HomePage() {
           items={indian}
           iconType="movie"
           viewAllHref="/indian"
+        />
+
+        <MediaRow
+          title="Marvel Cinematic Universe"
+          items={marvel}
+          iconType="movie"
+          viewAllHref="/movies?filter=marvel"
         />
 
         <MediaRow
