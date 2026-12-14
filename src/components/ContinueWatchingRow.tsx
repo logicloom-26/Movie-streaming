@@ -90,7 +90,11 @@ export default function ContinueWatchingRow() {
               1,
               Math.round((item.durationSeconds - item.progressSeconds) / 60)
             );
-            const resumeUrl = `/watch/${item.media.type}/${item.media.id}?ep=${item.episode || 1}`;
+            const resumeSeconds = Math.floor(item.progressSeconds || 0);
+            const resumeUrl =
+              item.media.type !== 'movie'
+                ? `/watch/${item.media.type}/${item.media.id}?season=${item.season || 1}&ep=${item.episode || 1}${resumeSeconds > 0 ? `&t=${resumeSeconds}` : ''}`
+                : `/watch/${item.media.type}/${item.media.id}${resumeSeconds > 0 ? `?t=${resumeSeconds}` : ''}`;
 
             return (
               <div

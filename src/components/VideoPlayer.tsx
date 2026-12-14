@@ -14,6 +14,7 @@ interface VideoPlayerProps {
   media: MediaItem;
   currentEpisode?: Episode;
   onNextEpisode?: () => void;
+  initialResumeSeconds?: number;
 }
 
 export type ServerType = 'youtube' | 'vidsrc_sh' | 'autoembed' | 'vidlink' | 'vidfast' | 'twoembed' | 'vidsrc_su';
@@ -21,7 +22,12 @@ export type AdPhase = 'preroll' | 'playing' | 'midroll';
 export type AudioMode = 'sub' | 'dub';
 export type IndianAudioMode = 'hindi' | 'original';
 
-export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: VideoPlayerProps) {
+export default function VideoPlayer({
+  media,
+  currentEpisode,
+  onNextEpisode,
+  initialResumeSeconds = 0,
+}: VideoPlayerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
 
   const isAnime = media.type === 'anime' || String(media.id).startsWith('anime-');
@@ -106,11 +112,29 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
     return sec > 0 ? sec : (isMovie ? 7200 : 2700);
   };
 
-  const totalDurationSec = parseDurationSec(isSeries ? currentEpisode?.duration : media.duration, !isSeries);
-  const [watchProgress, setWatchProgress] = useState<number>(0);
+  const baseDurationSec = parseDurationSec(isSeries ? currentEpisode?.duration : media.duration, !isSeries);
+  const [totalDurationSec, setTotalDurationSec] = useState<number>(baseDurationSec);
+  const [watchProgress, setWatchProgress] = useState<number>(() => {
+    if (initialResumeSeconds > 20 && initialResumeSeconds < baseDurationSec * 0.95) {
+      return initialResumeSeconds;
+    }
+    return 0;
+  });
+  const [resumeStartSeconds, setResumeStartSeconds] = useState<number>(() => {
+    if (initialResumeSeconds > 20 && initialResumeSeconds < baseDurationSec * 0.95) {
+      return initialResumeSeconds;
+    }
+    return 0;
+  });
   const [resumePromptVisible, setResumePromptVisible] = useState<boolean>(false);
   const [hasResumed, setHasResumed] = useState<boolean>(false);
   const [currentUser, setCurrentUser] = useState<User | null>(null);
+  const hasLiveEventsRef = useRef(false);
+  const userResetToStartRef = useRef(false);
+
+  useEffect(() => {
+    setTotalDurationSec(baseDurationSec);
+  }, [baseDurationSec]);
 
   useEffect(() => {
     setCurrentUser(getCurrentUser());
@@ -126,23 +150,63 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
     return `${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
-  // Load saved progress on mount or episode change
+  // Load saved progress on mount, episode change, or MongoDB sync
   useEffect(() => {
-    const saved = getMediaProgress(media.id);
-    if (saved && saved.progressSeconds > 20 && saved.progressSeconds < totalDurationSec * 0.95) {
-      setWatchProgress(saved.progressSeconds);
-      setResumePromptVisible(true);
-    } else {
-      setWatchProgress(0);
-      setResumePromptVisible(false);
-    }
-  }, [media.id, currentEpisode?.id, totalDurationSec]);
+    hasLiveEventsRef.current = false;
+    userResetToStartRef.current = false;
 
-  // Active watch time tracking while watching (tick every 5 seconds) - only for logged-in users
+    const loadSavedProgress = (fromSync = false) => {
+      if (userResetToStartRef.current) return;
+      const saved = getMediaProgress(media.id);
+      const matchesEpisode =
+        !saved ||
+        !isSeries ||
+        ((saved.season || 1) === seasonNum && (saved.episode || 1) === episodeNum);
+
+      const savedSec =
+        saved && matchesEpisode ? Math.floor(saved.progressSeconds || 0) : 0;
+      const bestStart =
+        savedSec > 20
+          ? savedSec
+          : initialResumeSeconds > 20
+            ? initialResumeSeconds
+            : 0;
+
+      const effectiveDur =
+        saved && matchesEpisode && saved.durationSeconds > baseDurationSec * 0.5
+          ? saved.durationSeconds
+          : baseDurationSec;
+
+      if (bestStart > 20 && bestStart < effectiveDur * 0.95) {
+        setTotalDurationSec(effectiveDur);
+        setWatchProgress(bestStart);
+        setResumeStartSeconds(bestStart);
+        setResumePromptVisible(true);
+        if (fromSync || bestStart !== initialResumeSeconds) {
+          setIframeKey(prev => prev + 1);
+        }
+      } else if (!fromSync) {
+        setWatchProgress(0);
+        setResumeStartSeconds(0);
+        setResumePromptVisible(false);
+      }
+    };
+
+    loadSavedProgress(false);
+
+    const handleSyncUpdate = () => {
+      if (!hasLiveEventsRef.current && adPhase === 'preroll') {
+        loadSavedProgress(true);
+      }
+    };
+    window.addEventListener('history_updated', handleSyncUpdate);
+    return () => window.removeEventListener('history_updated', handleSyncUpdate);
+  }, [media.id, currentEpisode?.id, isSeries, seasonNum, episodeNum, baseDurationSec, initialResumeSeconds]);
+
+  // Fallback watch time tracking while playing (stops automatically if iframe emits live PLAYER_EVENT timestamps)
   useEffect(() => {
     if (adPhase !== 'playing' || !currentUser) return;
 
-    // Immediately save initial entry to start showing in Continue Watching
     saveWatchProgress(
       media,
       watchProgress > 0 ? watchProgress : 15,
@@ -152,6 +216,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
     );
 
     const interval = setInterval(() => {
+      if (hasLiveEventsRef.current) return;
       setWatchProgress(prev => {
         const next = Math.min(prev + 5, totalDurationSec);
         saveWatchProgress(media, next, totalDurationSec, seasonNum, episodeNum);
@@ -162,22 +227,63 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
     return () => clearInterval(interval);
   }, [adPhase, media, totalDurationSec, seasonNum, episodeNum, currentUser]);
 
-  // Listen to postMessage from embed players (e.g. VidLink)
+  // Listen to real postMessage progress events from embed players (VidLink PLAYER_EVENT / MEDIA_DATA, VidFast, etc.)
   useEffect(() => {
+    let lastSavedAt = 0;
+
     const handleMessage = (e: MessageEvent) => {
       try {
-        const data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
-        if (data && typeof data.currentTime === 'number' && data.currentTime > 0) {
-          const cur = Math.floor(data.currentTime);
-          const dur = data.duration ? Math.floor(data.duration) : totalDurationSec;
-          setWatchProgress(cur);
-          saveWatchProgress(media, cur, dur, seasonNum, episodeNum);
+        const raw = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+        if (!raw || typeof raw !== 'object') return;
+
+        let rawCurrentTime: number | undefined;
+        let rawDuration: number | undefined;
+
+        if (raw.type === 'PLAYER_EVENT' && raw.data && typeof raw.data === 'object') {
+          rawCurrentTime = raw.data.currentTime;
+          rawDuration = raw.data.duration;
+        } else if (typeof raw.currentTime === 'number') {
+          rawCurrentTime = raw.currentTime;
+          rawDuration = raw.duration;
+        } else if (raw.data && typeof raw.data.currentTime === 'number') {
+          rawCurrentTime = raw.data.currentTime;
+          rawDuration = raw.data.duration;
+        }
+
+        if (typeof rawCurrentTime !== 'number' || !Number.isFinite(rawCurrentTime) || rawCurrentTime <= 0) {
+          return;
+        }
+
+        const cur = Math.floor(rawCurrentTime);
+        // Guard against initial 0:00..0:09 player startup ticks overwriting a saved resume timestamp
+        if (resumeStartSeconds > 20 && !userResetToStartRef.current && cur < 10) {
+          return;
+        }
+
+        hasLiveEventsRef.current = true;
+
+        // Only adopt iframe duration if it looks like a real full feature/episode duration (>= 5 min and >= 50% of catalog runtime)
+        let effectiveDuration = totalDurationSec;
+        if (
+          typeof rawDuration === 'number' &&
+          Number.isFinite(rawDuration) &&
+          rawDuration >= Math.max(300, baseDurationSec * 0.5)
+        ) {
+          effectiveDuration = Math.floor(rawDuration);
+          setTotalDurationSec(effectiveDuration);
+        }
+
+        setWatchProgress(cur);
+        const now = Date.now();
+        if (currentUser && now - lastSavedAt >= 4000) {
+          lastSavedAt = now;
+          saveWatchProgress(media, cur, effectiveDuration, seasonNum, episodeNum);
         }
       } catch {}
     };
     window.addEventListener('message', handleMessage);
     return () => window.removeEventListener('message', handleMessage);
-  }, [media, totalDurationSec, seasonNum, episodeNum]);
+  }, [media, totalDurationSec, baseDurationSec, seasonNum, episodeNum, currentUser, resumeStartSeconds]);
 
   // Save on page exit / unload
   useEffect(() => {
@@ -201,6 +307,7 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
     setAudioMode('sub');
     setIndianAudioMode('hindi');
     setAdPhase('preroll');
+    setHasResumed(false);
     setIsIframeLoading(true);
     setIframeKey(prev => prev + 1);
   }, [media.id, media.hindi_youtube_id, isIndian, isAnime]);
@@ -210,10 +317,14 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
     setIsIframeLoading(true);
   }, [activeServer, iframeKey, seasonNum, episodeNum, audioMode]);
 
-  // Dynamic embed URLs across high-speed streaming backends
+  // Dynamic embed URLs across high-speed streaming backends (with startAt/start timestamp for resume)
+  const startParamVidlink = resumeStartSeconds > 0 ? `&startAt=${resumeStartSeconds}` : '';
+  const startParamVidfast = resumeStartSeconds > 0 ? `&startAt=${resumeStartSeconds}` : '';
+  const startParamYoutube = resumeStartSeconds > 0 ? `&start=${resumeStartSeconds}` : '';
+
   const embedUrls: Record<ServerType, string> = {
     youtube: media.hindi_youtube_id
-      ? `https://www.youtube.com/embed/${media.hindi_youtube_id}?autoplay=1&rel=0`
+      ? `https://www.youtube.com/embed/${media.hindi_youtube_id}?autoplay=1&rel=0${startParamYoutube}`
       : '',
     vidsrc_sh: isSeries
       ? `https://vidsrc.sh/embed/tv?tmdb=${rawId}&season=${seasonNum}&episode=${tmdbEpNum}`
@@ -222,13 +333,13 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
       ? `https://player.autoembed.me/embed/tv/${rawId}/${seasonNum}/${tmdbEpNum}`
       : `https://player.autoembed.me/embed/movie/${rawId}`,
     vidlink: isAnime && malId
-      ? `https://vidlink.pro/anime/${malId}/${absoluteEpNum}/${audioMode}?primaryColor=e50914&autoplay=false`
+      ? `https://vidlink.pro/anime/${malId}/${absoluteEpNum}/${audioMode}?primaryColor=e50914&autoplay=${hasResumed ? 'true' : 'false'}${startParamVidlink}`
       : isSeries
-        ? `https://vidlink.pro/tv/${rawId}/${seasonNum}/${tmdbEpNum}?primaryColor=e50914&autoplay=false`
-        : `https://vidlink.pro/movie/${rawId}?primaryColor=e50914&autoplay=false`,
+        ? `https://vidlink.pro/tv/${rawId}/${seasonNum}/${tmdbEpNum}?primaryColor=e50914&autoplay=${hasResumed ? 'true' : 'false'}${startParamVidlink}`
+        : `https://vidlink.pro/movie/${rawId}?primaryColor=e50914&autoplay=${hasResumed ? 'true' : 'false'}${startParamVidlink}`,
     vidfast: isSeries
-      ? `https://vidfast.pro/tv/${rawId}/${seasonNum}/${tmdbEpNum}?autoPlay=false&theme=e50914`
-      : `https://vidfast.pro/movie/${rawId}?autoPlay=false&theme=e50914`,
+      ? `https://vidfast.pro/tv/${rawId}/${seasonNum}/${tmdbEpNum}?autoPlay=${hasResumed ? 'true' : 'false'}&theme=e50914${startParamVidfast}`
+      : `https://vidfast.pro/movie/${rawId}?autoPlay=${hasResumed ? 'true' : 'false'}&theme=e50914${startParamVidfast}`,
     twoembed: isSeries
       ? `https://www.2embed.cc/embedtv/${rawId}&s=${seasonNum}&e=${tmdbEpNum}`
       : `https://www.2embed.cc/embed/${rawId}`,
@@ -670,21 +781,28 @@ export default function VideoPlayer({ media, currentEpisode, onNextEpisode }: Vi
           <div className="flex items-center gap-2">
             <button
               onClick={() => {
+                setResumeStartSeconds(watchProgress);
                 setResumePromptVisible(false);
                 setHasResumed(true);
+                setAdPhase('playing');
+                setIframeKey(prev => prev + 1);
               }}
-              className="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold transition-all shadow-md shadow-red-600/30 flex items-center gap-1.5"
+              className="px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold transition-all shadow-md shadow-red-600/30 flex items-center gap-1.5 cursor-pointer"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
-              <span>Resume</span>
+              <span>Resume at {formatTime(watchProgress)}</span>
             </button>
             <button
               onClick={() => {
+                userResetToStartRef.current = true;
                 setWatchProgress(0);
+                setResumeStartSeconds(0);
+                setHasResumed(false);
                 setResumePromptVisible(false);
+                setIframeKey(prev => prev + 1);
                 saveWatchProgress(media, 0, totalDurationSec, seasonNum, episodeNum);
               }}
-              className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white border border-white/10 transition-all flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-neutral-400 hover:text-white border border-white/10 transition-all flex items-center gap-1.5 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               <span>Start from 0:00</span>

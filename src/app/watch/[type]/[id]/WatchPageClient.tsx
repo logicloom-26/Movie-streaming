@@ -16,6 +16,7 @@ interface WatchPageClientProps {
   related: MediaItem[];
   initialSeasonNumber?: number;
   initialEpisodeNumber?: number;
+  initialResumeSeconds?: number;
 }
 
 export default function WatchPageClient({
@@ -23,6 +24,7 @@ export default function WatchPageClient({
   related,
   initialSeasonNumber = 1,
   initialEpisodeNumber = 1,
+  initialResumeSeconds = 0,
 }: WatchPageClientProps) {
   const isSeries = media.type !== 'movie';
   const [episodes, setEpisodes] = useState<Episode[]>(() => {
@@ -78,6 +80,7 @@ export default function WatchPageClient({
       const url = new URL(window.location.href);
       url.searchParams.set('season', String(ep.season_number || 1));
       url.searchParams.set('ep', String(ep.episode_number));
+      url.searchParams.delete('t');
       window.history.replaceState({}, '', url.toString());
     }
   };
@@ -146,6 +149,7 @@ export default function WatchPageClient({
           media={media}
           currentEpisode={currentEpisode}
           onNextEpisode={handleNextEpisode}
+          initialResumeSeconds={initialResumeSeconds}
         />
       </div>
 

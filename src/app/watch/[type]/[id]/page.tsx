@@ -11,6 +11,7 @@ interface WatchPageProps {
   searchParams: Promise<{
     ep?: string;
     season?: string;
+    t?: string;
   }>;
 }
 
@@ -27,6 +28,7 @@ export default async function WatchPage({ params, searchParams }: WatchPageProps
 
   const seasonNumber = resolvedSearchParams.season ? parseInt(resolvedSearchParams.season, 10) : 1;
   const epNumber = resolvedSearchParams.ep ? parseInt(resolvedSearchParams.ep, 10) : 1;
+  const resumeSeconds = resolvedSearchParams.t ? Math.max(0, parseInt(resolvedSearchParams.t, 10) || 0) : 0;
   const related = CURATED_CATALOG.filter(
     item => item.id !== media.id && (item.type === media.type || item.genres.some(g => media.genres.includes(g)))
   );
@@ -37,6 +39,7 @@ export default async function WatchPage({ params, searchParams }: WatchPageProps
       related={related}
       initialSeasonNumber={seasonNumber}
       initialEpisodeNumber={epNumber}
+      initialResumeSeconds={resumeSeconds}
     />
   );
 }
